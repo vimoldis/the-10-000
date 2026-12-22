@@ -1,6 +1,6 @@
 import { editImage } from "@lovable.dev/ai-gateway";
 
-import { changePrompt, editionPrompt, isOwnHero, isSeoulVariant, type PhotoKind } from "./edition-prompts";
+import { changePrompt, editionPrompt, isMaterialEdition, isOwnHero, isSeoulVariant, seoulCloseUpPath, type PhotoKind } from "./edition-prompts";
 
 // Makes and stores the editions' photos. Nothing here runs for a visitor: only the owner's Regenerate and the
 // one-off script that filled the set (scripts/generate-hero-photos.ts) call makePhoto.
@@ -53,8 +53,10 @@ export async function makePhoto(editionId: string, kind: PhotoKind, change?: str
   const builtIn = isOwnHero(editionId) ? `base/${editionId}-main.jpg` : null;
   if (kind !== "main" && !current && !builtIn) throw new PhotoError(409, "The main photo comes first");
   const style = Number(editionId[3]) % 2 === 1 ? "base/3127-main.jpg" : "base/0040-main.jpg";
-  // A Seoul pattern or material edition is always made from #3127 itself, so only that one thing differs.
-  let from = isSeoulVariant(editionId) ? "base/3127-main.jpg" : (current?.path ?? builtIn ?? style);
+  // A Seoul pattern or material edition's main photo is always made from #3127 itself, so only that one thing differs.
+  let from = isSeoulVariant(editionId) && kind === "main" ? "base/3127-main.jpg" : (current?.path ?? builtIn ?? style);
+  // A Seoul material edition's close-up repeats #3127's close-up (first) in the materials of its own main photo (second).
+  const framing = kind !== "main" && !change && isMaterialEdition(editionId) ? seoulCloseUpPath(kind) : null;
   if (change) {
     const saved = (await storedPhotos(editionId)).find((row) => row.kind === kind);
     if (!saved) throw new PhotoError(409, "There is no saved photo to change");
@@ -62,10 +64,17 @@ export async function makePhoto(editionId: string, kind: PhotoKind, change?: str
   }
   const reference = await db.storage.from(BUCKET).download(from);
   if (reference.error || !reference.data) throw new PhotoError(500, "The reference photo is missing");
+  const own = new File([reference.data], "reference.jpg", { type: "image/jpeg" });
+  let images: File | File[] = own;
+  if (framing) {
+    const first = await db.storage.from(BUCKET).download(framing);
+    if (first.error || !first.data) throw new PhotoError(500, "The reference close-up is missing");
+    images = [new File([first.data], "close-up.jpg", { type: "image/jpeg" }), own];
+  }
 
   const result = await editImage({
     model: "openai/gpt-image-2.5-sunburst",
-    image: new File([reference.data], "reference.jpg", { type: "image/jpeg" }),
+    image: images,
     prompt,
     size: "1280x960",
     quality: "high",

@@ -106,6 +106,11 @@ export function isAvailable(id: string): boolean {
   return BUNDLED[id] !== undefined || stored[`${id}/main`] !== undefined;
 }
 
+/** Whether one photo of one edition exists, built in or stored. Read it under useAvailable() so it follows new photos. */
+export function hasPhoto(id: string, kind: PhotoKind): boolean {
+  return BUNDLED[id] !== undefined || stored[`${id}/${kind}`] !== undefined;
+}
+
 /** The editions of one capital that have a main photo. Read it under useAvailable() so it follows new photos. */
 export function editionsWithPhoto(code: string): string[] {
   const ids = new Set(Object.keys(BUNDLED).filter((id) => id.startsWith(code)));

@@ -1,5 +1,6 @@
 // One-off, run by hand from the project root: `bun scripts/generate-hero-photos.ts --max <photos> [seoul] [region…]`.
-// Fills the fixed photo set, in this order: the Seoul pattern and material editions' main photos, then the hero editions that
+// Fills the fixed photo set, in this order: the Seoul pattern editions' main photos, the Seoul material editions (main photo,
+// then its three close-ups), then the hero editions that
 // are missing close-ups, then every other capital's hero edition (main photo, then its three close-ups) region by region.
 // It can only spend what --max allows, and it guards the spend three ways:
 // - a photo that is already saved is never made again: storage is asked again right before each request;
@@ -28,7 +29,8 @@ const missing = (id: string, kinds: PhotoKind[]) => kinds.filter((kind) => !have
 const heroes = HERO_IDS.filter((id) => !isOwnHero(id) && wants(id[0]!));
 const started = heroes.filter((id) => have.has(`${id}/main`));
 const jobs: { id: string; kinds: PhotoKind[] }[] = [
-  ...(wants("seoul") ? [...SEOUL_PATTERN_IDS, ...SEOUL_MATERIAL_IDS].map((id) => ({ id, kinds: ["main"] as PhotoKind[] })) : []),
+  ...(wants("seoul") ? SEOUL_PATTERN_IDS.map((id) => ({ id, kinds: ["main"] as PhotoKind[] })) : []),
+  ...(wants("seoul") ? SEOUL_MATERIAL_IDS.map((id) => ({ id, kinds: KINDS })) : []),
   ...[...started, ...heroes.filter((id) => !started.includes(id))].map((id) => ({ id, kinds: KINDS })),
 ].filter((job) => missing(job.id, job.kinds).length > 0);
 
@@ -75,5 +77,8 @@ await Promise.all(Array.from({ length: AT_ONCE }, worker));
 
 const seoul = SEOUL_PATTERN_IDS.filter((id) => have.has(`${id}/main`)).length;
 const materials = SEOUL_MATERIAL_IDS.filter((id) => have.has(`${id}/main`)).length;
+const closeUps = SEOUL_MATERIAL_IDS.flatMap((id) => KINDS.slice(1).filter((kind) => have.has(`${id}/${kind}`))).length;
+const skipped = jobs.flatMap((job) => missing(job.id, job.kinds).map((kind) => `${job.id} ${kind}`));
+if (skipped.length) console.log(`not made: ${skipped.join(", ")}`);
 const full = HERO_IDS.filter((id) => !isOwnHero(id) && missing(id, KINDS).length === 0).length;
-console.log(`done${stopped ? ` (stopped: ${stopped})` : ""}: made ${made}; Seoul patterns ${seoul} of ${SEOUL_PATTERN_IDS.length}; Seoul materials ${materials} of ${SEOUL_MATERIAL_IDS.length}; new hero sets ${full} of ${HERO_IDS.length - 5}`);
+console.log(`done${stopped ? ` (stopped: ${stopped})` : ""}: made ${made}; Seoul patterns ${seoul} of ${SEOUL_PATTERN_IDS.length}; Seoul materials ${materials} of ${SEOUL_MATERIAL_IDS.length}, their close-ups ${closeUps} of ${SEOUL_MATERIAL_IDS.length * 3}; new hero sets ${full} of ${HERO_IDS.length - 5}`);

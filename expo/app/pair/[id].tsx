@@ -14,7 +14,7 @@ import { success } from "@/lib/haptics";
 import { readable, useWide } from "@/lib/layout";
 import { getMyPair, setMyPair, useMyPair } from "@/lib/pairs";
 import { isSignedIn } from "@/lib/account";
-import { CLOSE_UPS, closeUpTitles, isAvailable, useAvailable } from "@/lib/photos";
+import { CLOSE_UPS, closeUpTitles, hasPhoto, isAvailable, useAvailable } from "@/lib/photos";
 import { decode, heroIdOf, materialFamily, patternFamily } from "@/lib/shoe";
 import { useToastClearance } from "@/lib/toast-clearance";
 import { symbolProps } from "@/lib/symbols";
@@ -120,10 +120,11 @@ export default function PassportScreen() {
     </View>
   );
 
-  // The close-ups are the hero edition's own: the heel tab, embroidery and lace tag are the same in every pattern.
+  // An edition with close-ups of its own shows them; otherwise the hero edition's stand in, since the heel tab,
+  // embroidery and lace tag are the same in every pattern.
   const closeUps = CLOSE_UPS.map((key) => (
     <View key={key} className={wide ? "flex-1" : "mt-inset"}>
-      <ShoePhoto id={heroId} closeUp={key} regenerable />
+      <ShoePhoto id={hasPhoto(shoe.id, key) ? shoe.id : heroId} closeUp={key} regenerable />
       <Label className="mt-stack">{titles[key]}</Label>
     </View>
   ));

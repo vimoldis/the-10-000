@@ -85,7 +85,8 @@ export function isPatternEdition(id: string): boolean {
 }
 
 // Seoul's Topography in every material and colour placement: the owner's own words (22 Dec 2026) for the base.
-// Each is #3127 with only the base material and the colour placement changed, and has a main photo only.
+// Each is #3127 with only the base material and the colour placement changed. Its three close-ups (22 Dec 2026)
+// repeat #3127's close-ups in framing and labels, in the edition's own material and colour placement.
 // "details" (colour on details): overlays and Swoosh in jade; otherwise (colour on body) they stay white.
 const SEOUL_MATERIALS: Record<string, { base: string; details: boolean }> = {
   "3120": { base: "smooth white leather with a slight sheen", details: true },
@@ -99,15 +100,27 @@ const SEOUL_MATERIALS: Record<string, { base: string; details: boolean }> = {
   "3129": { base: "jade-tinted reflective material with a subtle glossy sheen", details: false },
 };
 
+// What each close-up of a Seoul material edition keeps from #3127's close-up of the same kind.
+const SEOUL_CLOSE_UPS: Record<Exclude<PhotoKind, "main">, string> = {
+  "heel-tab": "the heel tab seen from the side-rear, embroidered with '서울', the whole word fully inside the heel tab, centred, every stitch visible",
+  symbol: "the side of the heel with the embroidered magpie in black and white thread with a jade green wing and the embroidered '서울', thread texture visible, the whole embroidery inside the frame",
+  "lace-tag": "the small metal lace tag between the laces, engraved with the word 'SEOUL' in capital letters, the whole word readable, no number on it",
+};
+
+/** Where #3127's own close-up of a kind is kept in storage, as the framing every Seoul material edition repeats. */
+export function seoulCloseUpPath(kind: Exclude<PhotoKind, "main">): string {
+  return `base/3127-${kind}.jpg`;
+}
+
 /** The Seoul Topography editions other than #3127, in material and colour-placement order. */
 export const SEOUL_MATERIAL_IDS: readonly string[] = Object.keys(SEOUL_MATERIALS).sort();
 
-/** Whether this is one of the Seoul material editions, which are #3127 with another base and a main photo only. */
+/** Whether this is one of the Seoul material editions, which are #3127 with another base. */
 export function isMaterialEdition(id: string): boolean {
   return Object.hasOwn(SEOUL_MATERIALS, id);
 }
 
-/** Whether this edition is #3127 with one thing changed: it is made from #3127's photo and has a main photo only. */
+/** Whether this edition is #3127 with one thing changed: its photos are made from #3127's photos. */
 export function isSeoulVariant(id: string): boolean {
   return isPatternEdition(id) || isMaterialEdition(id);
 }
@@ -238,16 +251,26 @@ export function editionPrompt(id: string, kind: PhotoKind): string | null {
   }
   const variant = SEOUL_MATERIALS[id];
   if (variant) {
-    if (kind !== "main") return null;
+    const placement = variant.details
+      ? "The overlays (toe cap, eyestay and heel counter) and the Swoosh are jade green (#4FA38A) leather, and the topographic contour lines printed on the overlays are fine white lines."
+      : "The overlays (toe cap, eyestay and heel counter) and the Swoosh stay white leather, with the same jade green (#4FA38A) topographic contour lines on the overlays.";
+    if (kind !== "main") {
+      return [
+        "Edit the first reference photo, a macro close-up of a Nike Air Force 1 Low, and keep it exactly as it is:",
+        `the same framing, crop, camera angle, scale and light, the ${GROUND}, and ${SEOUL_CLOSE_UPS[kind]}.`,
+        "The second reference photo is the whole shoe of this edition. Change only the materials and colours in the close-up so that it shows that exact shoe:",
+        `every part takes the material, colour and pattern it has in the second photo. The base panels are ${variant.base}, with that material's texture clearly visible.`,
+        placement,
+        `Sharp focus, high detail, visible stitching, 4:3. ${NEGATIVE}`,
+      ].join(" ");
+    }
     return [
       "Edit the reference photo of this Nike Air Force 1 Low and keep everything in it exactly as it is:",
       "the same shoe, the same side angle, framing and scale, the same light, the heel tab embroidered with '서울', the embroidered magpie on the lateral heel side, the metal lace tag engraved 'SEOUL',",
       "the same topographic contour-line pattern printed on the overlays (toe cap, eyestay and heel counter),",
       `the ${GROUND}.`,
       `Change only the base material and the colour placement. The base panels (toe box, side panels and collar) are ${variant.base}, with that material's texture clearly visible.`,
-      variant.details
-        ? "The overlays (toe cap, eyestay and heel counter) and the Swoosh are jade green (#4FA38A) leather, and the topographic contour lines printed on the overlays are fine white lines."
-        : "The overlays (toe cap, eyestay and heel counter) and the Swoosh stay white leather, with the same jade green (#4FA38A) topographic contour lines on the overlays.",
+      placement,
       `Sharp focus, high detail, 4:3. ${NEGATIVE}`,
     ].join(" ");
   }

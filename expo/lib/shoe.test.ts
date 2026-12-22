@@ -311,7 +311,25 @@ describe("Seoul's Topography in every material and colour placement", () => {
   const seoul = [...SEOUL_PATTERN_IDS, ...SEOUL_MATERIAL_IDS, "3127"];
   const none = { patterns: [], materials: [], bases: [] } as const;
 
-  test("nine new editions beside #3127, photographed from the owner's words, main photo only", () => {
+  test("each of the nine has three close-ups in its own material, with the labels of #3127's", () => {
+    for (const id of SEOUL_MATERIAL_IDS) {
+      const heel = editionPrompt(id, "heel-tab")!;
+      const magpie = editionPrompt(id, "symbol")!;
+      const tag = editionPrompt(id, "lace-tag")!;
+      expect(heel).toContain("the heel tab seen from the side-rear, embroidered with '서울'");
+      expect(magpie).toContain("embroidered magpie");
+      expect(magpie).toContain("'서울'");
+      expect(tag).toContain("engraved with the word 'SEOUL'");
+      for (const prompt of [heel, magpie, tag]) expect(prompt).toContain("same framing, crop, camera angle");
+    }
+    expect(editionPrompt("3122", "heel-tab")).toContain("soft matte off-white suede with a visible nap");
+    expect(editionPrompt("3129", "lace-tag")).toContain("jade-tinted reflective material with a subtle glossy sheen");
+    expect(editionPrompt("3129", "lace-tag")).toContain("the Swoosh stay white leather");
+    // The pattern editions still have a main photo only.
+    expect(editionPrompt("3147", "heel-tab")).toBeNull();
+  });
+
+  test("nine new editions beside #3127, photographed from the owner's words", () => {
     expect(SEOUL_MATERIAL_IDS).toEqual(["3120", "3121", "3122", "3123", "3124", "3125", "3126", "3128", "3129"]);
     expect([...SEOUL_MATERIAL_IDS, "3127"].sort()).toEqual([...materialFamily("3122")!]);
     expect(materialFamily("3147")).toBeNull();
@@ -324,7 +342,6 @@ describe("Seoul's Topography in every material and colour placement", () => {
     for (const id of SEOUL_MATERIAL_IDS) {
       expect(editionPrompt(id, "main")).toContain("'서울'");
       expect(editionPrompt(id, "main")).toContain("topographic contour-line pattern");
-      expect(editionPrompt(id, "heel-tab")).toBeNull();
       expect(decode(id)!.pattern).toBe("Topography");
       expect(decode(id)!.name).toBe("Seoul Magpie");
     }
