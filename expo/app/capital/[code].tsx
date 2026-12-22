@@ -1,4 +1,5 @@
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -8,10 +9,9 @@ import { EditionIcons } from "@/components/EditionIcons";
 import { ShoePhoto } from "@/components/ShoePhoto";
 import { TopNav } from "@/components/TopNav";
 import { Label, LocalName, MarkedLabel, Serif } from "@/components/Type";
-import { useFilters } from "@/lib/filters";
 import { readable, useWide } from "@/lib/layout";
 import { editionsWithPhoto, useAvailable } from "@/lib/photos";
-import { capitalByCode, chosenEdition, closestEdition, decode, LOCAL_NAME_NOTE, regionOf } from "@/lib/shoe";
+import { capitalByCode, chooserStart, closestEdition, decode, LOCAL_NAME_NOTE, regionOf, withChoice } from "@/lib/shoe";
 
 /**
  * A capital's edition chooser: one large photo that follows the pattern, material and colour placement chosen below it.
@@ -20,9 +20,13 @@ import { capitalByCode, chosenEdition, closestEdition, decode, LOCAL_NAME_NOTE, 
 export default function CapitalScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const params = useLocalSearchParams<{ code: string }>();
+  const params = useLocalSearchParams<{ code: string; edition?: string }>();
   const capital = capitalByCode(String(params.code ?? ""));
-  const filters = useFilters();
+  // The page opens on one whole edition (the one it was opened from, else the capital's main one), so every group
+  // of buttons has its choice from the start.
+  const start = chooserStart(capital?.code ?? "", params.edition);
+  const [picked, setPicked] = useState(start);
+  const chosen = capital && picked.startsWith(capital.code) ? picked : start;
   // Re-renders as photos arrive from storage.
   useAvailable();
   const wide = useWide();
@@ -37,7 +41,7 @@ export default function CapitalScreen() {
   }
 
   // The chosen combination names the edition: its name, story and icons. The photo is its own, or the closest one.
-  const shoe = decode(chosenEdition(capital.code, filters))!;
+  const shoe = decode(chosen)!;
   const withPhoto = editionsWithPhoto(capital.code);
   const shown = closestEdition(shoe.id, withPhoto);
   const exact = shown === shoe.id;
@@ -113,7 +117,7 @@ export default function CapitalScreen() {
           <View className="flex-1">
             {heading}
             <View className="-mx-margin mt-group">
-              <EditionFilters startOpen wrap />
+              <EditionFilters edition={chosen} onChoose={(choice) => setPicked(withChoice(chosen, choice))} startOpen wrap />
             </View>
             <View className="mt-group">{detail}</View>
             <View className="mt-group">{about}</View>
@@ -137,7 +141,7 @@ export default function CapitalScreen() {
       </View>
       <View className="mt-stack px-margin">{heading}</View>
       <View className="mt-inset">
-        <EditionFilters startOpen />
+        <EditionFilters edition={chosen} onChoose={(choice) => setPicked(withChoice(chosen, choice))} startOpen />
       </View>
       <View className="mt-group px-margin">
         {detail}

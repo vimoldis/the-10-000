@@ -6,8 +6,7 @@ import { join } from "node:path";
 
 import { editionPrompt, SEOUL_COMBO_IDS, SEOUL_MATERIAL_IDS, SEOUL_PATTERN_IDS, seoulReferenceId, heroIdOf as serverHeroIdOf } from "../../src/lib/edition-prompts";
 import { HERO_CAPITALS } from "../../src/lib/hero-capitals";
-import { choose, clearFilters, getFilters, setFilters } from "./filters";
-import { RELEASED, CAPITALS, cleanId, closeUpTitles, decode, chosenEdition, closestEdition, findCapitals, heroIdOf, LOCAL_NAME_NOTE, randomId, REGIONS, withCapital, WORLD_PARTS } from "./shoe";
+import { RELEASED, CAPITALS, cleanId, closeUpTitles, decode, chooserStart, closestEdition, findCapitals, heroIdOf, LOCAL_NAME_NOTE, randomId, REGIONS, withCapital, withChoice, WORLD_PARTS } from "./shoe";
 
 describe("ID rule ABCD", () => {
   test("AB = capital, C = pattern, D = colourway", () => {
@@ -130,13 +129,28 @@ describe("Find and filters", () => {
     expect(editionPrompt("9889", "heel-tab")).toContain("'WELLINGTON'");
   });
 
-  test("the chooser asks for the hero edition with whatever is chosen replaced", () => {
-    const none = { patterns: [], materials: [], bases: [] };
-    expect(chosenEdition("31", none)).toBe("3127");
-    expect(chosenEdition("31", { ...none, patterns: [4] })).toBe("3147");
-    expect(chosenEdition("31", { ...none, materials: [0] })).toBe("3121");
-    expect(chosenEdition("31", { ...none, bases: ["white"] })).toBe("3126");
-    expect(chosenEdition("01", { patterns: [5], materials: [4], bases: ["accent"] })).toBe("0159");
+  test("the chooser opens on a whole edition: the one asked for, else the capital's hero", () => {
+    expect(chooserStart("31")).toBe("3127");
+    expect(chooserStart("01")).toBe("0110");
+    expect(chooserStart("31", "3143")).toBe("3143");
+    expect(chooserStart("31", "2913")).toBe("3127"); // another capital's edition
+    expect(chooserStart("31", "31")).toBe("3127");
+  });
+
+  test("a tap replaces one of pattern, material and colour placement and keeps the other two", () => {
+    expect(withChoice("3127", { pattern: 4 })).toBe("3147");
+    expect(withChoice("3127", { material: 0 })).toBe("3121");
+    expect(withChoice("3127", { base: "white" })).toBe("3126");
+    expect(withChoice("0110", { base: "accent" })).toBe("0111");
+  });
+
+  test("every group always has exactly one choice: tapping the chosen button keeps it", () => {
+    for (const c of CAPITALS) {
+      const shoe = decode(chooserStart(c.code))!;
+      expect(withChoice(shoe.id, { pattern: shoe.patternIndex })).toBe(shoe.id);
+      expect(withChoice(shoe.id, { material: shoe.materialIndex })).toBe(shoe.id);
+      expect(withChoice(shoe.id, { base: shoe.base })).toBe(shoe.id);
+    }
   });
 
   test("a combination without a photo shows the closest one of the same capital: pattern first, then material, then placement", () => {
@@ -174,13 +188,6 @@ describe("Find and filters", () => {
     for (const c of CAPITALS) expect(c.localName).not.toMatch(/\/|·/);
   });
 
-  test("Pattern, Material and Colour placement hold one choice each: another button takes it over, the active one turns off", () => {
-    expect(choose([], 4)).toEqual([4]);
-    expect(choose([4], 7)).toEqual([7]);
-    expect(choose([7], 7)).toEqual([]);
-    expect(choose(["white"], "accent")).toEqual(["accent"]);
-  });
-
   test("Plain is pattern 5: no print, and its own story ending", () => {
     expect(decode("3157")!.pattern).toBe("Plain");
     expect(decode("3157")!.story).toBe("Born in Seoul, carrying its magpie, it moves light as mesh in a clean, quiet rhythm.");
@@ -190,12 +197,6 @@ describe("Find and filters", () => {
     expect(seoul).toContain("plain white leather with no print or pattern at all");
     expect(seoul).not.toContain("diamond");
     expect(editionPrompt("0550", "main")).toContain("leather with no print or pattern at all");
-  });
-
-  test("Clear turns every group off", () => {
-    setFilters({ query: "os", part: "Asia", patterns: [2], materials: [1], bases: ["white"] });
-    clearFilters();
-    expect(getFilters()).toEqual({ query: "os", part: null, patterns: [], materials: [], bases: [] });
   });
 });
 
@@ -290,7 +291,6 @@ describe("the server describes the same capitals", () => {
 });
 
 describe("Seoul in every pattern, material and colour placement", () => {
-  const none = { patterns: [], materials: [], bases: [] } as const;
   const TEN = ["3107", "3117", "3127", "3137", "3147", "3157", "3167", "3177", "3187", "3197"];
 
   test("a pattern changes only the pattern and the story, never the name, material or base", () => {
@@ -378,13 +378,12 @@ describe("Seoul in every pattern, material and colour placement", () => {
     for (let pattern = 0; pattern < 10; pattern++)
       for (let material = 0; material < 5; material++)
         for (const base of ["white", "accent"] as const) {
-          const id = chosenEdition("31", { patterns: [pattern], materials: [material], bases: [base] });
+          const id = withChoice("3127", { pattern, material, base });
           const shoe = decode(id)!;
           expect([shoe.patternIndex, shoe.materialIndex, shoe.base]).toEqual([pattern, material, base]);
           seen.add(id);
         }
     expect(seen.size).toBe(100);
-    expect(chosenEdition("31", none)).toBe("3127");
-    expect(chosenEdition("31", { ...none, patterns: [4], materials: [1] })).toBe("3143");
+    expect(withChoice("3127", { pattern: 4, material: 1 })).toBe("3143");
   });
 });

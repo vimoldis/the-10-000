@@ -2,8 +2,7 @@ import { SymbolView } from "expo-symbols";
 import { type ReactNode, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
-import { choose, setFilters, useFilters } from "@/lib/filters";
-import { BASES, MATERIALS, PATTERNS } from "@/lib/shoe";
+import { BASES, decode, type EditionChoice, MATERIALS, PATTERNS } from "@/lib/shoe";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 
@@ -35,25 +34,28 @@ function ChipRow({ label, wrap, children }: { label: string; wrap?: boolean; chi
   );
 }
 
-/** Pattern, material and colour placement: the filters that decide which edition a capital's chooser shows. Full bleed. */
+/**
+ * Pattern, material and colour placement of the edition a capital's chooser shows. Each group always has exactly
+ * one button on, the shown edition's: tapping another moves the choice to it, tapping the one that is on keeps it.
+ * Full bleed.
+ */
 export function EditionFilters({
+  edition,
+  onChoose,
   startOpen = false,
   wrap,
 }: {
+  /** The chosen edition's ID. */
+  edition: string;
+  onChoose: (choice: EditionChoice) => void;
   startOpen?: boolean;
   /** Chips wrap in a narrow column instead of scrolling sideways. */
   wrap?: boolean;
 }) {
-  const filters = useFilters();
   const colors = useThemeColors();
-  const chosen = [
-    ...filters.patterns.map((i) => PATTERNS[i]),
-    ...filters.materials.map((i) => MATERIALS[i]),
-    ...filters.bases.map((value) => BASES.find((b) => b.value === value)!.label),
-  ];
-  const anyOn = chosen.length > 0;
-  const summary = chosen;
-  const [open, setOpen] = useState(startOpen || chosen.length > 0);
+  const shoe = decode(edition)!;
+  const summary = [shoe.pattern, shoe.material, shoe.baseLabel];
+  const [open, setOpen] = useState(startOpen);
 
   return (
     <View>
@@ -68,21 +70,11 @@ export function EditionFilters({
           <View className="flex-1">
             <Label className="text-foreground">Edition filters</Label>
             <Text className="mt-inline font-archivo text-[14px] leading-[20px] text-muted-foreground">
-              {summary.length ? summary.join(", ") : "Any pattern, material and colour placement"}
+              {summary.join(", ")}
             </Text>
           </View>
           <SymbolView {...symbolProps(open ? "chevron.up" : "chevron.down")} size={18} tintColor={colors.mutedForeground} />
         </Pressable>
-        {anyOn ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Clear all filters"
-            onPress={() => setFilters({ patterns: [], materials: [], bases: [] })}
-            className="ml-item min-h-[44px] min-w-[44px] items-center justify-center active:opacity-60"
-          >
-            <Label className="text-foreground">Clear</Label>
-          </Pressable>
-        ) : null}
       </View>
 
       {open ? (
@@ -92,8 +84,8 @@ export function EditionFilters({
               <Chip
                 key={pattern}
                 label={pattern}
-                selected={filters.patterns.includes(i)}
-                onPress={() => setFilters({ patterns: choose(filters.patterns, i) })}
+                selected={shoe.patternIndex === i}
+                onPress={() => onChoose({ pattern: i })}
               />
             ))}
           </ChipRow>
@@ -102,8 +94,8 @@ export function EditionFilters({
               <Chip
                 key={material}
                 label={material}
-                selected={filters.materials.includes(i)}
-                onPress={() => setFilters({ materials: choose(filters.materials, i) })}
+                selected={shoe.materialIndex === i}
+                onPress={() => onChoose({ material: i })}
               />
             ))}
           </ChipRow>
@@ -112,8 +104,8 @@ export function EditionFilters({
               <Chip
                 key={base.value}
                 label={base.label}
-                selected={filters.bases.includes(base.value)}
-                onPress={() => setFilters({ bases: choose(filters.bases, base.value) })}
+                selected={shoe.base === base.value}
+                onPress={() => onChoose({ base: base.value })}
               />
             ))}
           </ChipRow>

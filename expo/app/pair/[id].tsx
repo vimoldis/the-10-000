@@ -61,7 +61,7 @@ export default function PassportScreen() {
             label="Choose editions"
             variant="solid"
             className="mt-group self-start"
-            onPress={() => router.replace(`/capital/${shoe.capital.code}`)}
+            onPress={() => router.replace(`/capital/${shoe.capital.code}?edition=${shoe.id}`)}
           />
         </View>
       </View>
@@ -87,7 +87,7 @@ export default function PassportScreen() {
   };
 
   // Opens this capital's edition chooser.
-  const choose = () => router.push(`/capital/${shoe.capital.code}`);
+  const choose = () => router.push(`/capital/${shoe.capital.code}?edition=${shoe.id}`);
 
   const heading = (
     <View>

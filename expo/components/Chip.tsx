@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * One filter button: a pill with a thin ivory outline and ivory text. On, it is filled blue with white text.
- * Tapping it again turns it off; several can be on at once.
+ * What a tap does is its group's rule: in the edition chooser one button of each group is always on.
  */
 export function Chip({
   label,

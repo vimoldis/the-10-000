@@ -220,20 +220,23 @@ export function findCapitals(query: string, part: WorldPart | null = null): Capi
   });
 }
 
-/** What is chosen in each filter group: one value at most, and an empty list means no choice. */
-export type EditionFilter = { patterns: readonly number[]; materials: readonly number[]; bases: readonly Base[] };
-
+/** One tap in a capital's edition chooser: the pattern, material or colour placement to switch to. */
+export type EditionChoice = { pattern?: number; material?: number; base?: Base };
 
 /**
- * The edition a capital's chooser asks for: its hero edition, with the pattern, material and colour placement
- * replaced by whichever of them is chosen.
+ * The edition a capital's chooser opens on: the one asked for when it is one of this capital's, otherwise the
+ * capital's hero edition. The chooser always holds a whole edition, so every group has exactly one choice.
  */
-export function chosenEdition(code: string, filter: EditionFilter): string {
-  const hero = heroIdOf(code);
-  const pattern = filter.patterns[0] ?? Number(hero[2]);
-  const material = filter.materials[0] ?? Math.floor(Number(hero[3]) / 2);
-  const base = filter.bases[0] ?? (Number(hero[3]) % 2 === 1 ? "accent" : "white");
-  return `${code}${pattern}${material * 2 + (base === "accent" ? 1 : 0)}`;
+export function chooserStart(code: string, asked?: string): string {
+  return asked && /^\d{4}$/.test(asked) && asked.startsWith(code) ? asked : heroIdOf(code);
+}
+
+/** The same capital's edition with the tapped pattern, material or colour placement in place of the current one. */
+export function withChoice(id: string, choice: EditionChoice): string {
+  const pattern = choice.pattern ?? Number(id[2]);
+  const material = choice.material ?? Math.floor(Number(id[3]) / 2);
+  const base = choice.base ?? (Number(id[3]) % 2 === 1 ? "accent" : "white");
+  return `${id.slice(0, 2)}${pattern}${material * 2 + (base === "accent" ? 1 : 0)}`;
 }
 
 /**
