@@ -154,17 +154,6 @@ export default function PassportScreen() {
     </View>
   ));
 
-  const allEditions = (
-    <Pressable
-      accessibilityRole="button"
-      onPress={() => router.push(`/capital/${shoe.capital.code}`)}
-      className="min-h-[52px] flex-row items-center gap-item active:opacity-60"
-    >
-      <Label className="flex-1 text-foreground">All {shoe.capital.name} editions</Label>
-      <SymbolView {...symbolProps("chevron.right")} size={14} tintColor={colors.mutedForeground} />
-    </Pressable>
-  );
-
   const mine = (
     <View accessibilityLabel="This is my pair" className="min-h-[52px] flex-row items-center justify-center gap-stack">
       <View className="h-[6px] w-[6px] rounded-full bg-accent" />
@@ -194,7 +183,6 @@ export default function PassportScreen() {
               {isMine ? <View className="flex-1">{mine}</View> : <Btn label="Pick this pair" variant="solid" onPress={pick} className="flex-1" />}
               <Btn label="Choose editions" onPress={choose} className="flex-1" />
             </View>
-            <View className="mt-inset">{allEditions}</View>
           </View>
         </View>
       </ScrollView>
@@ -218,8 +206,6 @@ export default function PassportScreen() {
         <Label className="mt-group">Details</Label>
         {closeUps}
 
-        <Rule className="mt-group" />
-        {allEditions}
       </ScrollView>
 
       <View

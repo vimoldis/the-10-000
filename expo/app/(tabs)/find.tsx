@@ -5,14 +5,13 @@ import { FlatList, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, 
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Btn } from "@/components/Btn";
-import { Chip } from "@/components/Chip";
-import { EditionFilters } from "@/components/EditionFilters";
+import { Dropdown } from "@/components/Dropdown";
 import { TopNav, useBottomClearance } from "@/components/TopNav";
 import { Label, Rule, Serif } from "@/components/Type";
 import { Input } from "@/components/ui/Input";
-import { choose, setFilters, useFilters } from "@/lib/filters";
+import { setFilters, useFilters } from "@/lib/filters";
 import { readable, useWide } from "@/lib/layout";
-import { type Capital, findCapitals, REGIONS } from "@/lib/shoe";
+import { type Capital, findCapitals, WORLD_PARTS } from "@/lib/shoe";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
@@ -25,18 +24,9 @@ export default function FindScreen() {
   const wide = useWide();
   const filters = useFilters();
   const [focused, setFocused] = useState(false);
-  const results = findCapitals(filters.query, filters.regions);
+  const results = findCapitals(filters.query, filters.part);
 
-  const regions = REGIONS.map((region, i) => (
-    <Chip
-      key={region}
-      label={region}
-      selected={filters.regions.includes(i)}
-      onPress={() => setFilters({ regions: choose(filters.regions, i) })}
-    />
-  ));
-
-  // Search, regions and the edition filters: a strip above the list on a phone, the sidebar on a wide window.
+  // Search and part of the world: above the list on a phone, the sidebar on a wide window.
   const controls = (
     <View>
       <View className="px-margin">
@@ -59,25 +49,13 @@ export default function FindScreen() {
         />
       </View>
 
-      {wide ? (
-        <View className="mt-group px-margin">
-          <Label>Region</Label>
-          <View className="mt-stack flex-row flex-wrap gap-stack">{regions}</View>
-        </View>
-      ) : (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          className="mt-item"
-          contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}
-        >
-          {regions}
-        </ScrollView>
-      )}
-
-      <View className={wide ? "mt-group" : "mt-inset"}>
-        <EditionFilters wrap={wide} startOpen={wide} regions />
+      <View className={cn("px-margin", wide ? "mt-group" : "mt-inset")}>
+        <Dropdown
+          label="Part of the world"
+          value={filters.part}
+          options={WORLD_PARTS}
+          onChange={(part) => setFilters({ part })}
+        />
       </View>
     </View>
   );
@@ -90,9 +68,9 @@ export default function FindScreen() {
     <View className="px-margin pt-inset">
       <Serif size="name">No capital matches.</Serif>
       <Text className="mt-stack font-archivo text-[15px] leading-[22px] text-muted-foreground">
-        Try a country or a capital, or clear the search and region.
+        Try a country or a capital, or clear the search and part of the world.
       </Text>
-      <Btn label="Show all capitals" className="mt-inset self-start" onPress={() => setFilters({ query: "", regions: [] })} />
+      <Btn label="Show all capitals" className="mt-inset self-start" onPress={() => setFilters({ query: "", part: null })} />
     </View>
   );
 
@@ -157,7 +135,7 @@ function Separator() {
 
 function CapitalRow({ capital, onPress }: { capital: Capital; onPress: () => void }) {
   const colors = useThemeColors();
-  const local = capital.localName === capital.name ? "" : capital.localName;
+  const local = capital.localName.toLowerCase() === capital.name.toLowerCase() ? "" : capital.localName;
   return (
     <Pressable
       accessibilityRole="button"

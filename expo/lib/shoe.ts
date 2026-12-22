@@ -111,6 +111,37 @@ export function capitalByCode(code: string): Capital | undefined {
   return /^\d\d$/.test(code) ? CAPITALS[Number(code)] : undefined;
 }
 
+/** The Find tab's "Part of the world" choices, in the owner's order. */
+export const WORLD_PARTS = [
+  "Europe",
+  "Asia",
+  "Middle East & Caucasus",
+  "Africa",
+  "North America & Caribbean",
+  "South America",
+  "Oceania",
+] as const;
+export type WorldPart = (typeof WORLD_PARTS)[number];
+
+// Regions 0 to 8 by the first digit of the code. Region 9 is split: Canberra, Wellington and Suva are Oceania.
+const PART_BY_REGION: readonly WorldPart[] = [
+  "Europe",
+  "Europe",
+  "Europe",
+  "Asia",
+  "Asia",
+  "Middle East & Caucasus",
+  "Africa",
+  "Africa",
+  "North America & Caribbean",
+];
+const OCEANIA = ["97", "98", "99"];
+
+export function partOf(capital: Capital): WorldPart {
+  const part = PART_BY_REGION[Number(capital.code[0])];
+  return part ?? (OCEANIA.includes(capital.code) ? "Oceania" : "South America");
+}
+
 export function regionOf(capital: Capital): (typeof REGIONS)[number] {
   return REGIONS[Number(capital.code[0])];
 }
@@ -185,13 +216,13 @@ const fold = (text: string) =>
     .trim();
 
 /**
- * Capitals whose country or capital (or local name) holds the search text, within the chosen region when one is
+ * Capitals whose country or capital (or local name) holds the search text, within the chosen part of the world when one is
  * chosen. Always A to Z by capital name.
  */
-export function findCapitals(query: string, regions: readonly number[] = []): Capital[] {
+export function findCapitals(query: string, part: WorldPart | null = null): Capital[] {
   const q = fold(query);
   return CAPITALS_AZ.filter((c) => {
-    if (regions.length && !regions.includes(Number(c.code[0]))) return false;
+    if (part && partOf(c) !== part) return false;
     if (!q) return true;
     return [c.country, c.name, c.localName, c.aliases ?? ""].some((field) => fold(field).includes(q));
   });

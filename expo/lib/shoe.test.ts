@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { editionPrompt, SEOUL_PATTERN_IDS, heroIdOf as serverHeroIdOf } from "../../src/lib/edition-prompts";
 import { HERO_CAPITALS } from "../../src/lib/hero-capitals";
 import { choose, clearFilters, getFilters, setFilters } from "./filters";
-import { patternFamily, RELEASED, CAPITALS, cleanId, closeUpTitles, decode, chosenEdition, closestEdition, findCapitals, heroIdOf, LOCAL_NAME_NOTE, randomId, REGIONS, withCapital } from "./shoe";
+import { patternFamily, RELEASED, CAPITALS, cleanId, closeUpTitles, decode, chosenEdition, closestEdition, findCapitals, heroIdOf, LOCAL_NAME_NOTE, randomId, REGIONS, withCapital, WORLD_PARTS } from "./shoe";
 
 describe("ID rule ABCD", () => {
   test("AB = capital, C = pattern, D = colourway", () => {
@@ -97,21 +97,37 @@ describe("Find and filters", () => {
     const all = findCapitals("").map((c) => c.name);
     expect(all).toEqual(sorted(all));
     expect(all[0]).toBe("Abu Dhabi");
-    const region = findCapitals("", [3]).map((c) => c.name);
-    expect(region.length).toBe(10);
-    expect(region).toEqual(sorted(region));
+    const part = findCapitals("", "Asia").map((c) => c.name);
+    expect(part.length).toBe(20);
+    expect(part).toEqual(sorted(part));
     const search = findCapitals("an").map((c) => c.name);
     expect(search.length).toBeGreaterThan(3);
     expect(search).toEqual(sorted(search));
   });
 
-  test("a region narrows the results, and only one region is active at a time", () => {
-    expect(findCapitals("", [3]).every((c) => c.code[0] === "3")).toBe(true);
-    expect(findCapitals("Kyiv", [3])).toEqual([]);
-    expect(findCapitals("Kyiv", [2]).map((c) => c.code)).toEqual(["29"]);
-    // Tapping another region moves the choice to it; tapping the active one turns it off.
-    expect(choose([0], 3)).toEqual([3]);
-    expect(choose([3], 3)).toEqual([]);
+  test("part of the world: one choice, mapped as the owner listed", () => {
+    const codes = (part: Parameters<typeof findCapitals>[1]) => findCapitals("", part).map((c) => c.code).sort();
+    expect(WORLD_PARTS).toEqual(["Europe", "Asia", "Middle East & Caucasus", "Africa", "North America & Caribbean", "South America", "Oceania"]);
+    expect(findCapitals("", null).length).toBe(100);
+    expect(codes("Europe").every((c) => "012".includes(c[0]!))).toBe(true);
+    expect(codes("Europe").length).toBe(30);
+    expect(codes("Asia").every((c) => "34".includes(c[0]!))).toBe(true);
+    expect(codes("Middle East & Caucasus").every((c) => c[0] === "5")).toBe(true);
+    expect(codes("Africa").every((c) => "67".includes(c[0]!))).toBe(true);
+    expect(codes("Africa").length).toBe(20);
+    expect(codes("North America & Caribbean").every((c) => c[0] === "8")).toBe(true);
+    expect(findCapitals("", "South America").map((c) => c.name)).toEqual(["Bogotá", "Brasília", "Buenos Aires", "Lima", "Montevideo", "Quito", "Santiago"]);
+    expect(findCapitals("", "Oceania").map((c) => c.name)).toEqual(["Canberra", "Suva", "Wellington"]);
+    expect(findCapitals("Kyiv", "Asia")).toEqual([]);
+    expect(findCapitals("Kyiv", "Europe").map((c) => c.code)).toEqual(["29"]);
+  });
+
+  test("Wellington carries one name, WELLINGTON, on the shoe and in the data", () => {
+    expect(CAPITALS.find((c) => c.code === "98")!.localName).toBe("WELLINGTON");
+    const main = editionPrompt("9889", "main")!;
+    expect(main).toContain("'WELLINGTON'");
+    expect(main).not.toContain("Whanganui");
+    expect(editionPrompt("9889", "heel-tab")).toContain("'WELLINGTON'");
   });
 
   test("the chooser asks for the hero edition with whatever is chosen replaced", () => {
@@ -164,9 +180,9 @@ describe("Find and filters", () => {
   });
 
   test("Clear turns every group off", () => {
-    setFilters({ query: "os", regions: [3], patterns: [2], materials: [1], bases: ["white"] });
+    setFilters({ query: "os", part: "Asia", patterns: [2], materials: [1], bases: ["white"] });
     clearFilters();
-    expect(getFilters()).toEqual({ query: "os", regions: [], patterns: [], materials: [], bases: [] });
+    expect(getFilters()).toEqual({ query: "os", part: null, patterns: [], materials: [], bases: [] });
   });
 });
 

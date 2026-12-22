@@ -109,6 +109,6 @@ export const HERO_CAPITALS: readonly HeroCapital[] = [
   {"code":"95","name":"Brasília","heel":"Brasília","symbol":"Ipê blossom","accent":"#C34FA1"},
   {"code":"96","name":"Quito","heel":"Quito","symbol":"Equator line","accent":"#FFD100"},
   {"code":"97","name":"Canberra","heel":"Canberra","symbol":"Kangaroo","accent":"#C76B29"},
-  {"code":"98","name":"Wellington","heel":"Te Whanganui-a-Tara","symbol":"Cable car","accent":"#B22234"},
+  {"code":"98","name":"Wellington","heel":"WELLINGTON","symbol":"Cable car","accent":"#B22234"},
   {"code":"99","name":"Suva","heel":"Suva","symbol":"Coconut palm","accent":"#68C3D4"},
 ];

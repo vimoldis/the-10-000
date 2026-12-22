@@ -130,6 +130,6 @@ export const CAPITALS: readonly Capital[] = [
   {"code": "95", "country": "Brazil", "name": "Brasília", "localName": "Brasília", "symbol": "Ipê blossom", "accent": "#C34FA1"},
   {"code": "96", "country": "Ecuador", "name": "Quito", "localName": "Quito", "symbol": "Equator line", "accent": "#FFD100"},
   {"code": "97", "country": "Australia", "name": "Canberra", "localName": "Canberra", "symbol": "Kangaroo", "accent": "#C76B29"},
-  {"code": "98", "country": "New Zealand", "name": "Wellington", "localName": "Te Whanganui-a-Tara", "symbol": "Cable car", "accent": "#B22234"},
+  {"code": "98", "country": "New Zealand", "name": "Wellington", "localName": "WELLINGTON", "symbol": "Cable car", "accent": "#B22234"},
   {"code": "99", "country": "Fiji", "name": "Suva", "localName": "Suva", "symbol": "Coconut palm", "accent": "#68C3D4"},
 ];

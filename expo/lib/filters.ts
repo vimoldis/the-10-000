@@ -1,12 +1,13 @@
 import { useSyncExternalStore } from "react";
 
-import type { EditionFilter } from "./shoe";
+import type { EditionFilter, WorldPart } from "./shoe";
 
 // What the Find tab is narrowed to. The edition filters travel with the person into a capital's edition chooser.
-// Region, Pattern, Material and Colour placement hold one choice each. An empty list means none is chosen.
-export type Filters = EditionFilter & { query: string; regions: readonly number[] };
+// Pattern, Material and Colour placement hold one choice each: an empty list means none is chosen.
+// `part` is the Find tab's "Part of the world": null is "All".
+export type Filters = EditionFilter & { query: string; part: WorldPart | null };
 
-const NONE = { regions: [], patterns: [], materials: [], bases: [] } as const;
+const NONE = { part: null, patterns: [], materials: [], bases: [] } as const;
 
 let state: Filters = { query: "", ...NONE };
 const listeners = new Set<() => void>();
