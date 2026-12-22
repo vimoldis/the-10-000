@@ -1,0 +1,35 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "info": {
+      "en-US": {
+        "title": "The 10,000",
+        "subtitle": "One Air Force 1, 10,000 identi",
+        "description": "One Air Force 1. 10,000 identities.\n\nThe 10,000 is a place to look closely at a single sneaker and the many ways it can be told apart. Each pair has its own page, so you can slow down and observe the details that make it different from every other.\n\nFind a pair that stands out, open its page, and keep it close in My Pair. Browse by capital, and sign in when you want to keep your place.\n\nWhat you can do:\n- Find pairs and explore them one at a time\n- Open a pair's page to study its details\n- Browse pairs by capital\n- Keep your own pair in one spot\n- Sign in to save your collection\n\nTake a closer look at what makes each pair its own.",
+        "keywords": [
+          "sneaker",
+          "shoes",
+          "collect",
+          "collection",
+          "limited",
+          "editions",
+          "pair",
+          "capital",
+          "style",
+          "kicks",
+          "streetwear"
+        ],
+        "promoText": ""
+      }
+    }
+  },
+  "play": {
+    "info": {
+      "en-US": {
+        "title": "The 10,000",
+        "shortDescription": "Explore one Air Force 1 and its 10,000 identities. Find your pair.",
+        "fullDescription": "One Air Force 1. 10,000 identities. The 10,000 is an app for people who like to look closely at sneakers and notice what sets one pair apart from the next.\n\nEvery pair has its own page. Open it to observe the details, take your time, and see what makes that sneaker distinct. A Find tab helps you discover pairs, and you can also browse by capital to see how the collection connects to different places.\n\nWhen a pair stands out, keep it in My Pair so it is always easy to return to. Signing in lets you save your place and pick up where you left off. If you would rather look around first, you can skip sign-in and keep browsing.\n\nHighlights:\n- Discover sneakers one pair at a time\n- Dedicated page for each pair with close-up details\n- Browse the collection by capital\n- A personal space for your own pair\n- Optional sign-in to keep your selection\n\nThe design is clean and focused, with smooth motion and tactile feedback, so the sneakers stay at the center. Download it and start exploring the many identities of a single icon."
+      }
+    }
+  }
+}
