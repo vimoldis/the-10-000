@@ -37,10 +37,12 @@ export async function storedPhotos(editionId?: string): Promise<PhotoRow[]> {
  * Every photo is made from a reference so the set stays one shoe seen one way: a close-up from the edition's
  * own main photo, a first main photo from one of the owner's five with the same base (white or accent).
  * With `change`, the photo that is already saved is edited instead: only what `change` names differs.
+ * With `like` as well, the edition's photo of that kind is sent as a second reference that `change` can point at.
+ * One of the owner's five has its photos in the app; their copies in storage are `base/<id>-<kind>.jpg`.
  * Each call is one paid request: the callers decide whether a photo is needed, this never checks.
  */
-export async function makePhoto(editionId: string, kind: PhotoKind, change?: string): Promise<PhotoRow> {
-  const prompt = change ? changePrompt(change) : editionPrompt(editionId, kind);
+export async function makePhoto(editionId: string, kind: PhotoKind, change?: string, like?: PhotoKind): Promise<PhotoRow> {
+  const prompt = change ? changePrompt(change, like !== undefined) : editionPrompt(editionId, kind);
   if (!prompt) throw new PhotoError(404, "This edition has no description to make a photo from");
   const db = await admin();
 
@@ -64,19 +66,26 @@ export async function makePhoto(editionId: string, kind: PhotoKind, change?: str
   }
   // A Seoul material edition's close-up repeats #3127's close-up (first) in the materials of its own main photo (second).
   const framing = kind !== "main" && !change && isMaterialEdition(editionId) ? seoulCloseUpPath(kind) : null;
+  let second: string | null = framing;
   if (change) {
-    const saved = (await storedPhotos(editionId)).find((row) => row.kind === kind);
+    const rows = await storedPhotos(editionId);
+    const pathOf = (k: PhotoKind) => rows.find((row) => row.kind === k)?.path ?? (isOwnHero(editionId) ? `base/${editionId}-${k}.jpg` : null);
+    const saved = pathOf(kind);
     if (!saved) throw new PhotoError(409, "There is no saved photo to change");
-    from = saved.path;
+    from = saved;
+    if (like) second = pathOf(like);
+    if (like && !second) throw new PhotoError(409, "There is no saved photo to take the detail from");
   }
   const reference = await db.storage.from(BUCKET).download(from);
   if (reference.error || !reference.data) throw new PhotoError(500, "The reference photo is missing");
   const own = new File([reference.data], "reference.jpg", { type: "image/jpeg" });
   let images: File | File[] = own;
-  if (framing) {
-    const first = await db.storage.from(BUCKET).download(framing);
-    if (first.error || !first.data) throw new PhotoError(500, "The reference close-up is missing");
-    images = [new File([first.data], "close-up.jpg", { type: "image/jpeg" }), own];
+  if (second) {
+    const other = await db.storage.from(BUCKET).download(second);
+    if (other.error || !other.data) throw new PhotoError(500, "The reference close-up is missing");
+    const extra = new File([other.data], "close-up.jpg", { type: "image/jpeg" });
+    // The photo that is edited always comes first: a material close-up edits #3127's, a change edits the saved photo.
+    images = framing ? [extra, own] : [own, extra];
   }
 
   const result = await editImage({

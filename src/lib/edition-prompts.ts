@@ -342,9 +342,11 @@ export function editionPrompt(id: string, kind: PhotoKind): string | null {
 }
 
 /** The request that changes one thing in a photo that already exists and keeps the rest of it as it is. */
-export function changePrompt(change: string): string {
+export function changePrompt(change: string, withSecond = false): string {
   return [
-    "Edit the reference photo of this Nike Air Force 1 Low and keep everything in it exactly as it is:",
+    withSecond
+      ? "Edit the first reference photo of this Nike Air Force 1 Low and keep everything in it exactly as it is (the second reference photo only shows a detail named below and is never copied as a whole):"
+      : "Edit the reference photo of this Nike Air Force 1 Low and keep everything in it exactly as it is:",
     "the shoe's shape, materials, colours and stitching, every text and embroidery that is not named below,",
     `the ${GROUND}, the same camera angle, framing and lighting.`,
     `Change only this: ${change}`,
