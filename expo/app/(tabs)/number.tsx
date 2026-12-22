@@ -4,37 +4,29 @@ import { Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, 
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Btn } from "@/components/Btn";
+import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { ShoeArt } from "@/components/ShoeArt";
 import { tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
-import { setCurrentId, useCurrentId, useMyPair } from "@/lib/pairs";
-import { CAPITALS, cleanId, decode, randomId, withCapital } from "@/lib/shoe";
-import { useToastClearance } from "@/lib/toast-clearance";
+import { setComparePair, setCurrentId, useCurrentId, useMyPair } from "@/lib/pairs";
+import { cleanId, decode, randomId } from "@/lib/shoe";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
-import { cn } from "@/lib/utils";
 
-export default function FindScreen() {
+export default function NumberScreen() {
   const insets = useSafeAreaInsets();
-  // The pinned bar is 12 + 52 pt tall above the safe area; toasts rise clear of it.
-  useToastClearance(64);
+  const clearance = useTabBarClearance();
   const colors = useThemeColors();
   const router = useRouter();
   const id = useCurrentId();
   const myPairId = useMyPair();
   const shoe = decode(id);
   const myPair = myPairId ? decode(myPairId) : null;
-  const prefix = id.slice(0, 2);
 
   const type = (text: string) => {
     const next = cleanId(text);
     setCurrentId(next);
     if (next.length === 4) Keyboard.dismiss();
-  };
-
-  const pickCapital = (code: string) => {
-    tick();
-    setCurrentId(withCapital(id, code));
   };
 
   const random = () => {
@@ -53,7 +45,12 @@ export default function FindScreen() {
         className="flex-1"
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
-        contentContainerStyle={{ ...readable, paddingTop: insets.top + 12, paddingBottom: 32 }}
+        contentInsetAdjustmentBehavior="automatic"
+        contentContainerStyle={{
+          ...readable,
+          paddingTop: Platform.OS === "ios" ? 12 : insets.top + 12,
+          paddingBottom: 32 + clearance,
+        }}
       >
         <View className="flex-row items-baseline justify-between px-margin">
           <Text accessibilityRole="header" className="font-archivo-black text-[15px] leading-[20px] tracking-[1.5px] text-foreground">
@@ -96,69 +93,52 @@ export default function FindScreen() {
                   {shoe.capital.localName === shoe.capital.name ? "" : shoe.capital.localName}
                 </Text>
               </View>
+              <Text className="font-archivo text-[15px] leading-[20px] text-muted-foreground">
+                {shoe.capital.name}, {shoe.capital.country}
+              </Text>
             </Pressable>
           ) : (
             <View className="justify-end" style={{ aspectRatio: 400 / 210 }}>
               <Text className="font-archivo-bold text-[22px] leading-[28px] text-foreground">
-                {id.length < 4 ? "Four digits make a pair." : `No capital carries ${prefix} yet.`}
+                Four digits make a pair.
               </Text>
               <Text className="mt-inline font-archivo text-[17px] leading-[22px] text-muted-foreground">
-                {id.length < 4 ? "Keep typing, or start from a capital below." : "Start from one of the five below."}
+                Keep typing, or let Random pick one of the 10,000.
               </Text>
             </View>
           )}
         </View>
 
-        {/* Capitals: the first two digits. */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          className="mt-group"
-          contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}
-        >
-          {CAPITALS.map((capital) => {
-            const selected = capital.code === prefix;
-            return (
-              <Pressable
-                key={capital.code}
-                accessibilityRole="button"
-                accessibilityState={{ selected }}
-                accessibilityLabel={`${capital.name}, capital ${capital.code}`}
-                onPress={() => pickCapital(capital.code)}
-                className={cn(
-                  "min-h-[64px] min-w-[108px] justify-center rounded-control px-inset py-stack",
-                  selected ? "bg-[#CDE05F] dark:bg-[#CDE05F]" : "bg-secondary active:bg-border",
-                )}
-              >
-                <Text
-                  className={cn(
-                    "font-archivo-black text-[22px] leading-[26px]",
-                    selected ? "text-[#1A1714] dark:text-[#1A1714]" : "text-foreground",
-                  )}
-                  style={{ fontVariant: ["tabular-nums"] }}
-                >
-                  {capital.code}
-                </Text>
-                <Text
-                  className={cn(
-                    "font-archivo-md text-[13px] leading-[18px]",
-                    selected ? "text-[#1A1714] dark:text-[#1A1714]" : "text-muted-foreground",
-                  )}
-                >
-                  {capital.name}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
+        <View className="mt-inset flex-row gap-item px-margin">
+          <Btn label="Random" onPress={random} className="flex-1" />
+          <Btn
+            label="See passport"
+            variant="lime"
+            disabled={!shoe}
+            onPress={() => shoe && router.push(`/pair/${shoe.id}`)}
+            className="flex-[1.4]"
+          />
+        </View>
 
         <View className="mt-group px-margin">
           <Row
             title="Compare two pairs"
             detail={shoe ? `#${shoe.id} against another` : "Side by side"}
-            onPress={() => router.push(shoe ? `/compare?a=${shoe.id}` : "/compare")}
+            onPress={() => {
+              if (shoe) setComparePair([shoe.id, randomId([shoe.id])]);
+              router.navigate("/compare");
+            }}
           />
+          {shoe ? (
+            <>
+              <View className="h-hairline bg-border" />
+              <Row
+                title={`All ${shoe.capital.name} editions`}
+                detail={`100 pairs starting with ${shoe.capital.code}`}
+                onPress={() => router.push(`/capital/${shoe.capital.code}`)}
+              />
+            </>
+          ) : null}
           {myPair ? (
             <>
               <View className="h-hairline bg-border" />
@@ -168,19 +148,6 @@ export default function FindScreen() {
         </View>
       </ScrollView>
 
-      <View
-        className="flex-row gap-item bg-background px-margin pt-item"
-        style={{ ...readable, paddingBottom: Math.max(insets.bottom, 12) }}
-      >
-        <Btn label="Random" onPress={random} className="flex-1" />
-        <Btn
-          label="See passport"
-          variant="lime"
-          disabled={!shoe}
-          onPress={() => shoe && router.push(`/pair/${shoe.id}`)}
-          className="flex-[1.4]"
-        />
-      </View>
     </KeyboardAvoidingView>
   );
 }

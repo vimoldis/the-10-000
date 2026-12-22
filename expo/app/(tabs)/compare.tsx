@@ -1,35 +1,29 @@
-import { useLocalSearchParams, useRouter } from "expo-router";
-import { useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { useRouter } from "expo-router";
+import { Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Btn } from "@/components/Btn";
+import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { ShoeArt } from "@/components/ShoeArt";
 import { useToast } from "@/components/ui/Toast";
 import { success, tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
-import { getMyPair, setCurrentId, setMyPair, useMyPair } from "@/lib/pairs";
-import { useToastClearance } from "@/lib/toast-clearance";
+import { getMyPair, setComparePair, setCurrentId, setMyPair, useComparePair, useMyPair } from "@/lib/pairs";
 import { decode, randomId, type Shoe } from "@/lib/shoe";
 
 export default function CompareScreen() {
   const insets = useSafeAreaInsets();
-  // The pinned bar is 12 + 52 pt tall above the safe area; toasts rise clear of it.
-  useToastClearance(64);
+  const clearance = useTabBarClearance();
   const router = useRouter();
   const toast = useToast();
-  const params = useLocalSearchParams<{ a?: string }>();
   const myPair = useMyPair();
-  const [pair, setPair] = useState<[string, string]>(() => {
-    const a = params.a && decode(params.a) ? params.a : randomId();
-    return [a, randomId([a])];
-  });
+  const pair = useComparePair();
   const shoes = pair.map((id) => decode(id)!) as [Shoe, Shoe];
 
   const randomPair = () => {
     tick();
     const a = randomId(pair);
-    setPair([a, randomId([...pair, a])]);
+    setComparePair([a, randomId([...pair, a])]);
   };
 
   const pick = (shoe: Shoe) => {
@@ -46,8 +40,19 @@ export default function CompareScreen() {
       <ScrollView
         className="flex-1"
         contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={{ ...readable, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 32 }}
+        contentContainerStyle={{
+          ...readable,
+          paddingHorizontal: 20,
+          paddingTop: Platform.OS === "ios" ? 12 : insets.top + 12,
+          paddingBottom: 32 + clearance,
+        }}
       >
+        <View className="mb-inset flex-row items-baseline justify-between">
+          <Text accessibilityRole="header" className="font-archivo-black text-[34px] leading-[40px] text-foreground" style={{ letterSpacing: -1 }}>
+            Compare
+          </Text>
+          <Text className="font-archivo-black text-[13px] leading-[18px] tracking-[1.5px] text-muted-foreground">THE 10,000</Text>
+        </View>
         <View className="flex-row gap-inset">
           {shoes.map((shoe) => (
             <View key={shoe.id} className="flex-1">
@@ -67,13 +72,17 @@ export default function CompareScreen() {
                 <Text className="mt-item font-archivo-bold text-[17px] leading-[22px] text-foreground">
                   {shoe.capital.localName}
                 </Text>
+                <Text className="font-archivo text-[13px] leading-[18px] text-muted-foreground">
+                  {shoe.capital.name}, {shoe.capital.country}
+                </Text>
                 <Text className="mt-inline font-archivo-bold text-[15px] leading-[20px] text-foreground">{shoe.name}</Text>
                 <Text className="mt-stack font-archivo text-[13px] leading-[18px] text-muted-foreground">{shoe.story}</Text>
               </Pressable>
 
               <View className="mt-inset gap-item">
                 <Fact label="Pattern" value={shoe.pattern} />
-                <Fact label="Colourway" value={shoe.colourway} />
+                <Fact label="Material" value={shoe.material} />
+                <Fact label="Base" value={shoe.baseLabel} />
                 <Fact label="Symbol" value={shoe.capital.symbol} />
               </View>
             </View>
@@ -99,11 +108,8 @@ export default function CompareScreen() {
             ),
           )}
         </View>
+        <Btn label="Random pair" variant="ink" onPress={randomPair} className="mt-item" />
       </ScrollView>
-
-      <View className="bg-background px-margin pt-item" style={{ ...readable, paddingBottom: Math.max(insets.bottom, 12) }}>
-        <Btn label="Random pair" variant="ink" onPress={randomPair} />
-      </View>
     </View>
   );
 }

@@ -107,8 +107,8 @@ export default function RootLayout() {
                       contentStyle: { backgroundColor: colors.background },
                     }}
                   >
-                    <Stack.Screen name="index" />
-                    <Stack.Screen name="compare" options={{ headerShown: true, title: "Compare" }} />
+                    <Stack.Screen name="(tabs)" />
+                    <Stack.Screen name="capital/[code]" options={{ headerShown: true, title: "Editions" }} />
                     <Stack.Screen name="pair/[id]" options={{ headerShown: true, title: "Passport" }} />
                   </Stack>
                 </ExpandHost>

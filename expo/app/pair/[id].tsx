@@ -1,7 +1,7 @@
 import * as Linking from "expo-linking";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { ScrollView, Share, Text, View } from "react-native";
+import { Pressable, ScrollView, Share, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Btn } from "@/components/Btn";
@@ -33,7 +33,7 @@ export default function PassportScreen() {
       <View className="flex-1 justify-center bg-background px-margin">
         <Text className="font-archivo-black text-[34px] leading-[40px] text-foreground">#{cleanId(raw) || "—"}</Text>
         <Text className="mt-stack font-archivo text-[17px] leading-[22px] text-muted-foreground">
-          This number has no pair. A pair starts with a capital: 00, 29, 31, 70 or 82.
+          This isn't a pair number. A pair has four digits, 0000 to 9999.
         </Text>
         <Btn label="Find a pair" variant="ink" className="mt-group" onPress={() => router.replace("/")} />
       </View>
@@ -86,6 +86,17 @@ export default function PassportScreen() {
         <View className="mt-group">
           <PassportFields shoe={shoe} />
         </View>
+
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push(`/capital/${shoe.capital.code}`)}
+          className="mt-inset min-h-[52px] flex-row items-center gap-item active:opacity-60"
+        >
+          <Text className="flex-1 font-archivo-bold text-[17px] leading-[22px] text-foreground">
+            All {shoe.capital.name} editions
+          </Text>
+          <SymbolView {...symbolProps("chevron.right")} size={18} tintColor={colors.mutedForeground} />
+        </Pressable>
       </ScrollView>
 
       <View
