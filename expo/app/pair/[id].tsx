@@ -1,0 +1,107 @@
+import * as Linking from "expo-linking";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { SymbolView } from "expo-symbols";
+import { ScrollView, Share, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { Btn } from "@/components/Btn";
+import { PassportFields } from "@/components/Passport";
+import { ShoeArt } from "@/components/ShoeArt";
+import { useToast } from "@/components/ui/Toast";
+import { success } from "@/lib/haptics";
+import { readable } from "@/lib/layout";
+import { getMyPair, setCurrentId, setMyPair, useMyPair } from "@/lib/pairs";
+import { cleanId, decode } from "@/lib/shoe";
+import { useToastClearance } from "@/lib/toast-clearance";
+import { symbolProps } from "@/lib/symbols";
+import { useThemeColors } from "@/lib/theme";
+
+export default function PassportScreen() {
+  const insets = useSafeAreaInsets();
+  // The pinned bar is 12 + 52 pt tall above the safe area; toasts rise clear of it.
+  useToastClearance(64);
+  const colors = useThemeColors();
+  const router = useRouter();
+  const toast = useToast();
+  const params = useLocalSearchParams<{ id: string }>();
+  const raw = String(params.id ?? "");
+  const shoe = decode(raw);
+  const myPair = useMyPair();
+
+  if (!shoe) {
+    return (
+      <View className="flex-1 justify-center bg-background px-margin">
+        <Text className="font-archivo-black text-[34px] leading-[40px] text-foreground">#{cleanId(raw) || "—"}</Text>
+        <Text className="mt-stack font-archivo text-[17px] leading-[22px] text-muted-foreground">
+          This number has no pair. A pair starts with a capital: 00, 29, 31, 70 or 82.
+        </Text>
+        <Btn label="Find a pair" variant="ink" className="mt-group" onPress={() => router.replace("/")} />
+      </View>
+    );
+  }
+
+  const isMine = myPair === shoe.id;
+
+  const pick = () => {
+    const before = getMyPair();
+    setMyPair(shoe.id);
+    setCurrentId(shoe.id);
+    success();
+    toast.show({ message: "Saved as My pair", action: { label: "Undo", onPress: () => setMyPair(before) } });
+  };
+
+  const share = async () => {
+    const url = Linking.createURL(`/pair/${shoe.id}`);
+    try {
+      await Share.share({ message: `${shoe.name} — pair #${shoe.id} of The 10,000\n${url}` });
+    } catch {
+      toast.show({ message: "Sharing isn't available here" });
+    }
+  };
+
+  return (
+    <View className="flex-1 bg-background">
+      <ScrollView
+        className="flex-1"
+        contentInsetAdjustmentBehavior="automatic"
+        contentContainerStyle={{ ...readable, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 32 }}
+      >
+        <View className="flex-row items-baseline justify-between gap-inset">
+          <Text
+            className="font-archivo-black text-foreground"
+            style={{ fontSize: 68, lineHeight: 80, letterSpacing: -2, fontVariant: ["tabular-nums"] }}
+          >
+            #{shoe.id}
+          </Text>
+          <Text className="shrink text-right font-archivo-bold text-[22px] leading-[28px] text-foreground">
+            {shoe.capital.localName}
+          </Text>
+        </View>
+
+        <ShoeArt shoe={shoe} className="mt-stack" />
+
+        <Text className="mt-inset font-archivo-bold text-[22px] leading-[28px] text-foreground">{shoe.name}</Text>
+        <Text className="mt-stack font-archivo text-[17px] leading-[24px] text-foreground">{shoe.story}</Text>
+
+        <View className="mt-group">
+          <PassportFields shoe={shoe} />
+        </View>
+      </ScrollView>
+
+      <View
+        className="flex-row items-center gap-item bg-background px-margin pt-item"
+        style={{ ...readable, paddingBottom: Math.max(insets.bottom, 12) }}
+      >
+        <Btn label="Share link" onPress={share} className="flex-1" />
+        {isMine ? (
+          <View accessibilityLabel="This is my pair" className="min-h-[52px] flex-[1.4] flex-row items-center justify-center gap-stack">
+            <SymbolView {...symbolProps("checkmark.circle.fill")} size={20} tintColor={colors.foreground} />
+            <Text className="font-archivo-bold text-[17px] leading-[22px] text-foreground">My pair</Text>
+          </View>
+        ) : (
+          <Btn label="Pick this pair" variant="lime" onPress={pick} className="flex-[1.4]" />
+        )}
+      </View>
+    </View>
+  );
+}

@@ -7,10 +7,10 @@ interface TextProps extends RNTextProps {
 }
 
 const variantStyles = {
-  default: "text-base text-foreground",
-  title: "text-2xl font-bold text-foreground",
-  subtitle: "text-lg font-semibold text-foreground",
-  caption: "text-sm text-muted-foreground",
+  default: "font-archivo text-base text-foreground",
+  title: "font-archivo-bold text-2xl text-foreground",
+  subtitle: "font-archivo-bold text-lg text-foreground",
+  caption: "font-archivo text-sm text-muted-foreground",
 };
 
 export function Text({ variant = "default", className, ...props }: TextProps) {
