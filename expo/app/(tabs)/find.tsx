@@ -11,7 +11,7 @@ import { Label, Rule, Serif } from "@/components/Type";
 import { Input } from "@/components/ui/Input";
 import { setFilters, useFilters } from "@/lib/filters";
 import { readable, useWide } from "@/lib/layout";
-import { type Capital, findCapitals, WORLD_PARTS } from "@/lib/shoe";
+import { type Capital, findCapitals, heroIdOf, WORLD_PARTS } from "@/lib/shoe";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
@@ -85,7 +85,7 @@ export default function FindScreen() {
       ListHeaderComponent={header}
       ListEmptyComponent={empty}
       ItemSeparatorComponent={Separator}
-      renderItem={({ item }) => <CapitalRow capital={item} onPress={() => router.push(`/capital/${item.code}`)} />}
+      renderItem={({ item }) => <CapitalRow capital={item} onPress={() => router.push(`/pair/${heroIdOf(item.code)}`)} />}
       contentContainerStyle={style}
     />
   );
