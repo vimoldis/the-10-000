@@ -59,8 +59,30 @@ export type Shoe = {
   story: string;
 };
 
-/** The editions the owner has released so far; every other ID is hidden behind "Coming soon". */
-export const RELEASED: readonly string[] = ["3127", "2913", "0040", "7085", "8268"];
+// The owner's own hero editions, by capital code: the first five she released.
+const OWN_HEROES: Record<string, string> = { "31": "3127", "29": "2913", "00": "0040", "70": "7085", "82": "8268" };
+
+// Her order: Seoul, Kyiv, Stockholm, Nairobi, Mexico City.
+const OWN_ORDER = ["3127", "2913", "0040", "7085", "8268"] as const;
+
+/** A capital's hero edition: the owner's own for the first five, otherwise the code AB followed by B then A. */
+export function heroIdOf(code: string): string {
+  return OWN_HEROES[code] ?? `${code}${code[1]}${code[0]}`;
+}
+
+const byName = (a: Capital, b: Capital) => a.name.localeCompare(b.name, "en");
+
+/** Every capital, A to Z by capital name: the order of every list of capitals. */
+export const CAPITALS_AZ: readonly Capital[] = [...CAPITALS].sort(byName);
+
+/**
+ * The hero editions, one per capital: the owner's first five in her order, then the rest A to Z by capital.
+ * Every other ID is hidden behind "Coming soon", and so is a hero edition whose photos are not made yet.
+ */
+export const RELEASED: readonly string[] = [
+  ...OWN_ORDER,
+  ...CAPITALS_AZ.filter((c) => !OWN_HEROES[c.code]).map((c) => heroIdOf(c.code)),
+];
 
 /** What each of the passport's three close-ups shows. */
 export function closeUpTitles(shoe: Shoe): Record<"heel-tab" | "symbol" | "lace-tag", string> {
@@ -153,26 +175,30 @@ const fold = (text: string) =>
     .toLowerCase()
     .trim();
 
-/** Capitals whose country or capital (or local name) holds the search text, within a region when one is chosen. */
-export function findCapitals(query: string, region: number | null = null): Capital[] {
+/**
+ * Capitals whose country or capital (or local name) holds the search text, within the chosen regions when any are
+ * chosen. Always A to Z by capital name.
+ */
+export function findCapitals(query: string, regions: readonly number[] = []): Capital[] {
   const q = fold(query);
-  return CAPITALS.filter((c) => {
-    if (region !== null && Number(c.code[0]) !== region) return false;
+  return CAPITALS_AZ.filter((c) => {
+    if (regions.length && !regions.includes(Number(c.code[0]))) return false;
     if (!q) return true;
     return [c.country, c.name, c.localName, c.aliases ?? ""].some((field) => fold(field).includes(q));
   });
 }
 
-export type EditionFilter = { pattern: number | null; material: number | null; base: Base | null };
+/** Several values of one kind can be chosen at once; an empty list means any. */
+export type EditionFilter = { patterns: readonly number[]; materials: readonly number[]; bases: readonly Base[] };
 
-/** The IDs of a capital's editions (100 with no filter) that match the chosen pattern, material and base. */
+/** The IDs of a capital's editions (100 with no filter) that match the chosen patterns, materials and bases. */
 export function editionsOf(code: string, filter: EditionFilter): string[] {
   const ids: string[] = [];
   for (let c = 0; c < 10; c++) {
-    if (filter.pattern !== null && filter.pattern !== c) continue;
+    if (filter.patterns.length && !filter.patterns.includes(c)) continue;
     for (let d = 0; d < 10; d++) {
-      if (filter.material !== null && filter.material !== Math.floor(d / 2)) continue;
-      if (filter.base !== null && (filter.base === "accent") !== (d % 2 === 1)) continue;
+      if (filter.materials.length && !filter.materials.includes(Math.floor(d / 2))) continue;
+      if (filter.bases.length && !filter.bases.includes(d % 2 === 1 ? "accent" : "white")) continue;
       ids.push(`${code}${c}${d}`);
     }
   }

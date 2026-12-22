@@ -4,7 +4,8 @@
 
 /* RGB channels so tailwind.config.ts can add alpha; lib/theme.ts mirrors them as hex. The 10,000 is one dark gallery
    in both appearances: near-black ground (#0B0B0B), ivory ink (#F6F1E7), secondary text 60% ivory.
-   Acid lime (#CDE05F) is `accent`, kept for tiny marks: the active dot, a focused field. */
+   Acid lime (#CDE05F) is `accent`, kept for the slider's active dot. Blue (#2F6BFF) is `highlight`: a filter
+   button that is on, and the focused search field. */
 @layer base {
   :root,
   .dark:root {
@@ -20,6 +21,8 @@
     --muted-foreground: 152 149 143;
     --accent: 205 224 95;
     --accent-foreground: 11 11 11;
+    --highlight: 47 107 255;
+    --highlight-foreground: 255 255 255;
     --destructive: 255 105 97;
     --destructive-foreground: 11 11 11;
     --border: 41 40 38;

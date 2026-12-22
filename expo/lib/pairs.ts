@@ -1,11 +1,11 @@
 import { useSyncExternalStore } from "react";
 
-import { AVAILABLE } from "./photos";
+import { BUILT_IN } from "./photos";
 
 export { getMyPair, setMyPair, useMyPair } from "./account";
 
 // The two pairs on the Compare tab; they stay put while the person looks elsewhere.
-let compare: string[] = AVAILABLE.slice(0, 2);
+let compare: string[] = BUILT_IN.slice(0, 2);
 const listeners = new Set<() => void>();
 
 const subscribe = (l: () => void) => {

@@ -1,7 +1,7 @@
 import * as Linking from "expo-linking";
 import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import Animated, { Easing, FadeIn, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
@@ -17,14 +17,16 @@ import { useArrowKeys } from "@/lib/arrow-keys";
 import { tick } from "@/lib/haptics";
 import { useWide } from "@/lib/layout";
 import { useReduceMotion } from "@/lib/motion";
-import { AVAILABLE, closeUpTitles } from "@/lib/photos";
+import { closeUpTitles, useAvailable } from "@/lib/photos";
 import { decode, type Shoe } from "@/lib/shoe";
 import { SHARE_LABEL, shareLink } from "@/lib/share-link";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 
 // The slide stays where it was left while the person looks at another place.
-let lastIndex = 0;
+let lastId: string | null = null;
+// Up to this many editions get a dot each; a longer set shows a thin track with the place in it.
+const MOST_DOTS = 10;
 
 /** Home: one edition per slide, hung like an artwork. Arrows, dots, a sideways swipe and the arrow keys change it. */
 export default function EditionsScreen() {
@@ -34,16 +36,23 @@ export default function EditionsScreen() {
   const { width } = useWindowDimensions();
   const router = useRouter();
   const toast = useToast();
-  const shoes = useMemo(() => AVAILABLE.map((id) => decode(id)!), []);
-  const [index, setIndex] = useState(() => Math.min(lastIndex, Math.max(0, shoes.length - 1)));
+  const available = useAvailable();
+  const shoes = useMemo(() => available.map((id) => decode(id)!), [available]);
+  // The slide is remembered by its edition, so it stays put when more editions arrive from storage.
+  const [currentId, setCurrentId] = useState(() => lastId ?? available[0] ?? null);
+  const found = shoes.findIndex((s) => s.id === currentId);
+  const index = found < 0 ? 0 : found;
   const shoe = shoes[index];
+  // The slide just left stays mounted so it can dissolve out; no other photo is loaded.
+  const leaving = useRef<string | null>(null);
 
   const go = (to: number) => {
     if (shoes.length < 2) return;
-    const next = (to + shoes.length) % shoes.length;
-    lastIndex = next;
+    const next = shoes[(to + shoes.length) % shoes.length];
+    leaving.current = shoe?.id ?? null;
+    lastId = next.id;
     tick();
-    setIndex(next);
+    setCurrentId(next.id);
   };
   useArrowKeys(
     () => go(index - 1),
@@ -87,29 +96,45 @@ export default function EditionsScreen() {
         className="w-full overflow-hidden rounded-card bg-card"
         style={{ aspectRatio: 4 / 3 }}
       >
-        {shoes.map((s, i) => (
-          <SlidePhoto key={s.id} id={s.id} active={i === index} />
-        ))}
+        {shoes
+          .filter((s) => s.id === shoe.id || s.id === leaving.current)
+          .map((s) => (
+            <SlidePhoto key={s.id} id={s.id} active={s.id === shoe.id} first={leaving.current === null} />
+          ))}
       </Pressable>
     </GestureDetector>
   );
 
   const controls = (
     <View className="flex-row items-center justify-between">
-      <View accessibilityRole="tablist" className="flex-row items-center">
-        {shoes.map((s, i) => (
-          <Pressable
-            key={s.id}
-            accessibilityRole="tab"
-            accessibilityLabel={s.name}
-            accessibilityState={{ selected: i === index }}
-            onPress={() => go(i)}
-            className="min-h-[44px] min-w-[28px] items-center justify-center active:opacity-60"
-          >
-            <View className={i === index ? "h-[8px] w-[8px] rounded-full bg-accent" : "h-[6px] w-[6px] rounded-full bg-foreground/30"} />
-          </Pressable>
-        ))}
-      </View>
+      {shoes.length <= MOST_DOTS ? (
+        <View accessibilityRole="tablist" className="flex-row items-center">
+          {shoes.map((s, i) => (
+            <Pressable
+              key={s.id}
+              accessibilityRole="tab"
+              accessibilityLabel={s.name}
+              accessibilityState={{ selected: i === index }}
+              onPress={() => go(i)}
+              className="min-h-[44px] min-w-[28px] items-center justify-center active:opacity-60"
+            >
+              <View className={i === index ? "h-[8px] w-[8px] rounded-full bg-accent" : "h-[6px] w-[6px] rounded-full bg-foreground/30"} />
+            </Pressable>
+          ))}
+        </View>
+      ) : (
+        <View
+          accessibilityRole="progressbar"
+          accessibilityLabel={`${shoe.name}, one of ${shoes.length} editions`}
+          className="mr-inset h-[44px] flex-1 justify-center"
+        >
+          <View className="h-hairline bg-foreground/30" />
+          <View
+            className="absolute h-[8px] w-[8px] rounded-full bg-accent"
+            style={{ left: `${(index / (shoes.length - 1)) * 100}%`, marginLeft: -4 }}
+          />
+        </View>
+      )}
       <View className="flex-row items-center gap-stack">
         <Arrow name="arrow.left" label="Previous edition" onPress={() => go(index - 1)} />
         <Arrow name="arrow.right" label="Next edition" onPress={() => go(index + 1)} />
@@ -221,9 +246,10 @@ function Title({ size, children }: { size: number; children: string }) {
 }
 
 /** One slide's photo. It dissolves in while easing back from a slight zoom; the one leaving dissolves out. */
-function SlidePhoto({ id, active }: { id: string; active: boolean }) {
+function SlidePhoto({ id, active, first }: { id: string; active: boolean; first: boolean }) {
   const reduce = useReduceMotion();
-  const shown = useSharedValue(active ? 1 : 0);
+  // The first slide of a visit is simply there; every later one starts clear and dissolves in.
+  const shown = useSharedValue(first ? 1 : 0);
   useEffect(() => {
     shown.value = withTiming(active ? 1 : 0, { duration: 700, easing: Easing.out(Easing.cubic) });
   }, [active, shown]);

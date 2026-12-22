@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiPublicAccountRouteImport } from './routes/api/public/account'
+import { Route as ApiPublicEditionsRouteImport } from './routes/api/public/editions'
 import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
 import { Route as ApiPublicMyPairRouteImport } from './routes/api/public/my-pair'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
@@ -24,6 +25,11 @@ const IndexRoute = IndexRouteImport.update({
 const ApiPublicAccountRoute = ApiPublicAccountRouteImport.update({
   id: '/api/public/account',
   path: '/api/public/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicEditionsRoute = ApiPublicEditionsRouteImport.update({
+  id: '/api/public/editions',
+  path: '/api/public/editions',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicMeRoute = ApiPublicMeRouteImport.update({
@@ -51,6 +57,7 @@ const ApiPublicPhotosRegenerateRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/editions': typeof ApiPublicEditionsRoute
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/my-pair': typeof ApiPublicMyPairRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -59,6 +66,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/editions': typeof ApiPublicEditionsRoute
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/my-pair': typeof ApiPublicMyPairRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -68,6 +76,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/editions': typeof ApiPublicEditionsRoute
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/my-pair': typeof ApiPublicMyPairRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -78,6 +87,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/api/public/account'
+    | '/api/public/editions'
     | '/api/public/me'
     | '/api/public/my-pair'
     | '/api/public/version'
@@ -86,6 +96,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/api/public/account'
+    | '/api/public/editions'
     | '/api/public/me'
     | '/api/public/my-pair'
     | '/api/public/version'
@@ -94,6 +105,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/api/public/account'
+    | '/api/public/editions'
     | '/api/public/me'
     | '/api/public/my-pair'
     | '/api/public/version'
@@ -103,6 +115,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ApiPublicAccountRoute: typeof ApiPublicAccountRoute
+  ApiPublicEditionsRoute: typeof ApiPublicEditionsRoute
   ApiPublicMeRoute: typeof ApiPublicMeRoute
   ApiPublicMyPairRoute: typeof ApiPublicMyPairRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
@@ -123,6 +136,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/account'
       fullPath: '/api/public/account'
       preLoaderRoute: typeof ApiPublicAccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/editions': {
+      id: '/api/public/editions'
+      path: '/api/public/editions'
+      fullPath: '/api/public/editions'
+      preLoaderRoute: typeof ApiPublicEditionsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/me': {
@@ -159,6 +179,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ApiPublicAccountRoute: ApiPublicAccountRoute,
+  ApiPublicEditionsRoute: ApiPublicEditionsRoute,
   ApiPublicMeRoute: ApiPublicMeRoute,
   ApiPublicMyPairRoute: ApiPublicMyPairRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,

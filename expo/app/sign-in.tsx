@@ -1,15 +1,17 @@
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { useRouter } from "expo-router";
+import { Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { GoogleButton } from "@/components/GoogleButton";
 import { lovable, NativeSignInError } from "@/integrations/lovable";
 import { readable } from "@/lib/layout";
 
-// The first thing anyone sees. Always ivory with charcoal type, whatever the phone's appearance.
+// Reached from the profile icon or "Pick this pair": browsing needs no account. Always ivory with charcoal type.
 export default function SignInScreen() {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -52,6 +54,13 @@ export default function SignInScreen() {
             </Text>
           ) : null}
           <GoogleButton onPress={signIn} busy={busy} />
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
+            className="mt-stack min-h-[44px] items-center justify-center active:opacity-60"
+          >
+            <Text className="font-archivo-md text-[15px] leading-[20px] text-[#1A1714] dark:text-[#1A1714]">Not now, keep looking</Text>
+          </Pressable>
         </View>
       </View>
     </View>

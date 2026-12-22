@@ -1,5 +1,9 @@
-// The owner's exact description of each released edition, and the words that turn one into a photo request.
-// Never invent a description: an edition without an entry here cannot be regenerated.
+// The words that turn one edition into a photo request. Every capital has one hero edition.
+// The first five carry the owner's exact descriptions (EDITIONS). Every other hero edition is described by the same
+// sentence pattern, filled in from its capital, pattern and material (describe), as the owner asked on 22 Dec 2026.
+// An ID that is not a hero edition has no description and cannot be photographed.
+
+import { HERO_CAPITALS, type HeroCapital } from "./hero-capitals";
 
 export type PhotoKind = "main" | "heel-tab" | "symbol" | "lace-tag";
 
@@ -57,13 +61,108 @@ const NEGATIVE =
   "No adidas elements, no three stripes, no trefoil, no shell toe, no people, no hands, no extra shoes, no extra logos, no flags, no numbers, no warped shape, no misspelled text.";
 const GROUND = "plain ivory studio background (#F6F1E7), soft shadow";
 
-export function canRegenerateEdition(id: string): boolean {
+// The owner's own hero editions, by capital code.
+const OWN_HEROES: Record<string, string> = { "31": "3127", "29": "2913", "00": "0040", "70": "7085", "82": "8268" };
+
+/** A capital's hero edition: the owner's own for the first five, otherwise the code AB followed by B then A. */
+export function heroIdOf(code: string): string {
+  return OWN_HEROES[code] ?? `${code}${code[1]}${code[0]}`;
+}
+
+/** Every capital's hero edition, in region order (the first digit of the code). */
+export const HERO_IDS: readonly string[] = HERO_CAPITALS.map((c) => heroIdOf(c.code));
+
+const MATERIALS = [
+  "smooth full-grain leather",
+  "suede with a visible brushed nap",
+  "canvas with a visible weave",
+  "mesh, breathable engineered mesh with a visible knit",
+  "reflective material that catches the studio light",
+] as const;
+
+// Each pattern as it is drawn on the overlays, in the colour given.
+const PATTERNS: readonly ((colour: string) => string)[] = [
+  (c) => `fine diagonal ${c} stripes`,
+  (c) => `small ${c} dots`,
+  (c) => `fine ${c} topographic contour lines`,
+  (c) => `fine ${c} wave lines`,
+  (c) => `a fine grid pattern of thin ${c} lines`,
+  (c) => `a pattern of small ${c} diamonds`,
+  (c) => `a ${c} paint splatter pattern`,
+  (c) => `a dense ${c} city-noise pattern of small blocks`,
+  (c) => `a ${c} check pattern`,
+  (c) => `a smooth gradient fade into ${c}`,
+];
+
+/** A plain name for an accent colour, so the request reads "deep blue (#1F3A68)". */
+export function colourName(hex: string): string {
+  const n = parseInt(hex.slice(1), 16);
+  const [r, g, b] = [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const light = (max + min) / 2;
+  const spread = max - min;
+  const saturation = spread === 0 ? 0 : spread / (1 - Math.abs(2 * light - 1));
+  if (saturation < 0.12) return light < 0.25 ? "black" : light > 0.8 ? "off-white" : "grey";
+  let hue = max === r ? ((g - b) / spread) % 6 : max === g ? (b - r) / spread + 2 : (r - g) / spread + 4;
+  hue = (hue * 60 + 360) % 360;
+  const name =
+    hue < 15 || hue >= 345
+      ? "red"
+      : hue < 40
+        ? light < 0.4 ? "brown" : "orange"
+        : hue < 65
+          ? light < 0.4 ? "olive" : "yellow"
+          : hue < 160
+            ? "green"
+            : hue < 195
+              ? "teal"
+              : hue < 255
+                ? "blue"
+                : hue < 290
+                  ? "purple"
+                  : "pink";
+  return light < 0.33 ? `deep ${name}` : light > 0.7 ? `light ${name}` : name;
+}
+
+/** The description of a hero edition the owner did not word herself, in the pattern of the ones she did. */
+function describe(capital: HeroCapital, id: string): Edition {
+  const pattern = PATTERNS[Number(id[2])] ?? PATTERNS[0]!;
+  const colourway = Number(id[3]);
+  const material = MATERIALS[Math.floor(colourway / 2)] ?? MATERIALS[0];
+  const name = colourName(capital.accent);
+  const colour = `${name} (${capital.accent})`;
+  const accentBase = colourway % 2 === 1;
+  const city = capital.name.toUpperCase();
+  return {
+    city,
+    base: accentBase ? `${colour} ${material}` : `white ${material}`,
+    over: accentBase ? `white leather with ${pattern(name)}` : `${colour} leather with ${pattern("white")}`,
+    heel: capital.heel,
+    thread: name,
+    tongue: capital.heel.toUpperCase() === city ? city : `${city} · ${capital.heel}`,
+    emb: `the city's symbol, ${capital.symbol.toLowerCase()}, as a small picture in ${name} thread with a few natural colours, with no letters or words`,
+  };
+}
+
+function editionOf(id: string): Edition | null {
+  if (EDITIONS[id]) return EDITIONS[id];
+  const capital = HERO_CAPITALS.find((c) => c.code === id.slice(0, 2));
+  return capital && heroIdOf(capital.code) === id ? describe(capital, id) : null;
+}
+
+/** Whether this edition is in the owner's own five, which ship inside the app. */
+export function isOwnHero(id: string): boolean {
   return Object.hasOwn(EDITIONS, id);
 }
 
-/** The photo request for one image of one edition, or null for an edition the owner has not described. */
+export function canRegenerateEdition(id: string): boolean {
+  return editionOf(id) !== null;
+}
+
+/** The photo request for one image of one edition, or null for an ID that is not a capital's hero edition. */
 export function editionPrompt(id: string, kind: PhotoKind): string | null {
-  const e = EDITIONS[id];
+  const e = editionOf(id);
   if (!e) return null;
   if (kind === "main") {
     return [

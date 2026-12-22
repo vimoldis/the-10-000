@@ -10,8 +10,9 @@ import { TopNav, useBottomClearance } from "@/components/TopNav";
 import { MarkedLabel, Serif } from "@/components/Type";
 import { tick } from "@/lib/haptics";
 import { useWide } from "@/lib/layout";
+import { useSignedIn } from "@/lib/account";
 import { setComparePair, useMyPair } from "@/lib/pairs";
-import { isAvailable, randomAvailable } from "@/lib/photos";
+import { randomAvailable, useAvailable } from "@/lib/photos";
 import { decode } from "@/lib/shoe";
 
 /** The pair saved to the signed-in account with "Pick this pair". */
@@ -21,7 +22,9 @@ export default function MyPairScreen() {
   const wide = useWide();
   const router = useRouter();
   const myPairId = useMyPair();
-  const shoe = myPairId && isAvailable(myPairId) ? decode(myPairId) : null;
+  const signedIn = useSignedIn();
+  const available = useAvailable();
+  const shoe = myPairId && available.includes(myPairId) ? decode(myPairId) : null;
 
   const random = () => {
     tick();
@@ -81,9 +84,18 @@ export default function MyPairScreen() {
         ) : (
           <View className="mt-inset max-w-[520px]">
             <Text className="font-archivo text-[16px] leading-[25px] text-muted-foreground">
-              No pair picked yet. Open an edition and choose "Pick this pair": it is saved to your account and waits here.
+              {signedIn
+                ? 'No pair picked yet. Open an edition and choose "Pick this pair": it is saved to your account and waits here.'
+                : "Looking around needs no account. Sign in with Google to pick a pair and keep it here."}
             </Text>
-            <Btn label="See the editions" variant="solid" className="mt-group" onPress={() => router.navigate("/")} />
+            {signedIn ? (
+              <Btn label="See the editions" variant="solid" className="mt-group" onPress={() => router.navigate("/")} />
+            ) : (
+              <>
+                <Btn label="Sign in" variant="solid" className="mt-group" onPress={() => router.push("/sign-in")} />
+                <Btn label="See the editions" className="mt-item" onPress={() => router.navigate("/")} />
+              </>
+            )}
             <Btn label="Random pair" className="mt-item" onPress={random} />
           </View>
         )}

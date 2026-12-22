@@ -10,7 +10,7 @@ import { TopNav } from "@/components/TopNav";
 import { Label, LocalName, MarkedLabel, Serif } from "@/components/Type";
 import { useFilters } from "@/lib/filters";
 import { useColumns, useWide } from "@/lib/layout";
-import { isAvailable } from "@/lib/photos";
+import { isAvailable, useAvailable } from "@/lib/photos";
 import { capitalByCode, decode, editionsOf, LOCAL_NAME_NOTE, regionOf } from "@/lib/shoe";
 
 export default function CapitalScreen() {
@@ -19,6 +19,8 @@ export default function CapitalScreen() {
   const params = useLocalSearchParams<{ code: string }>();
   const capital = capitalByCode(String(params.code ?? ""));
   const filters = useFilters();
+  // Re-renders as photos arrive from storage.
+  useAvailable();
   const wide = useWide();
   const { columns, width } = useColumns(wide ? 200 : 150, 12, wide ? 48 : 20);
 

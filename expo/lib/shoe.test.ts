@@ -4,7 +4,10 @@ import { closeUpPrompts, photoPrompt, tongueLabel } from "./photo-prompt";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
-import { RELEASED, CAPITALS, cleanId, closeUpTitles, decode, editionsOf, findCapitals, LOCAL_NAME_NOTE, randomId, REGIONS, withCapital } from "./shoe";
+import { heroIdOf as serverHeroIdOf } from "../../src/lib/edition-prompts";
+import { HERO_CAPITALS } from "../../src/lib/hero-capitals";
+import { clearFilters, getFilters, setFilters, toggle } from "./filters";
+import { RELEASED, CAPITALS, cleanId, closeUpTitles, decode, editionsOf, findCapitals, heroIdOf, LOCAL_NAME_NOTE, randomId, REGIONS, withCapital } from "./shoe";
 
 describe("ID rule ABCD", () => {
   test("AB = capital, C = pattern, D = colourway", () => {
@@ -89,18 +92,44 @@ describe("Find and filters", () => {
     expect(findCapitals("").length).toBe(100);
   });
 
-  test("region narrows the results", () => {
-    expect(findCapitals("", 3).map((c) => c.code)).toEqual(["30", "31", "32", "33", "34", "35", "36", "37", "38", "39"]);
-    expect(findCapitals("Kyiv", 3)).toEqual([]);
+  test("capitals are listed A to Z by capital name: the full list, a region and search results", () => {
+    const sorted = (names: string[]) => [...names].sort((a, b) => a.localeCompare(b, "en"));
+    const all = findCapitals("").map((c) => c.name);
+    expect(all).toEqual(sorted(all));
+    expect(all[0]).toBe("Abu Dhabi");
+    const region = findCapitals("", [3]).map((c) => c.name);
+    expect(region.length).toBe(10);
+    expect(region).toEqual(sorted(region));
+    const search = findCapitals("an").map((c) => c.name);
+    expect(search.length).toBeGreaterThan(3);
+    expect(search).toEqual(sorted(search));
   });
 
-  test("pattern, material and base filter a capital's 100 editions", () => {
-    const none = { pattern: null, material: null, base: null };
+  test("regions narrow the results, and several can be chosen at once", () => {
+    expect(findCapitals("", [3]).every((c) => c.code[0] === "3")).toBe(true);
+    expect(findCapitals("", [0, 3]).length).toBe(20);
+    expect(findCapitals("Kyiv", [3])).toEqual([]);
+    expect(findCapitals("Kyiv", [2, 3]).map((c) => c.code)).toEqual(["29"]);
+  });
+
+  test("pattern, material and base filter a capital's 100 editions, several of each at once", () => {
+    const none = { patterns: [], materials: [], bases: [] };
     expect(editionsOf("31", none).length).toBe(100);
-    expect(editionsOf("31", { ...none, pattern: 4 }).length).toBe(10);
-    expect(editionsOf("31", { ...none, material: 3 }).length).toBe(20);
-    expect(editionsOf("31", { ...none, base: "accent" }).length).toBe(50);
-    expect(editionsOf("31", { pattern: 4, material: 3, base: "accent" })).toEqual(["3147"]);
+    expect(editionsOf("31", { ...none, patterns: [4] }).length).toBe(10);
+    expect(editionsOf("31", { ...none, patterns: [4, 7] }).length).toBe(20);
+    expect(editionsOf("31", { ...none, materials: [3] }).length).toBe(20);
+    expect(editionsOf("31", { ...none, materials: [0, 3] }).length).toBe(40);
+    expect(editionsOf("31", { ...none, bases: ["accent"] }).length).toBe(50);
+    expect(editionsOf("31", { ...none, bases: ["accent", "white"] }).length).toBe(100);
+    expect(editionsOf("31", { patterns: [4], materials: [3], bases: ["accent"] })).toEqual(["3147"]);
+  });
+
+  test("a filter button turns on and off without touching the others, and Clear turns all off", () => {
+    expect(toggle([1], 4)).toEqual([1, 4]);
+    expect(toggle([1, 4], 1)).toEqual([4]);
+    setFilters({ query: "os", regions: [0, 3], patterns: [2], materials: [1], bases: ["white"] });
+    clearFilters();
+    expect(getFilters()).toEqual({ query: "os", regions: [], patterns: [], materials: [], bases: [] });
   });
 });
 
@@ -130,13 +159,27 @@ describe("photo prompt", () => {
 });
 
 describe("released editions", () => {
-  test("only the owner's five are released", () => {
-    expect([...RELEASED].sort()).toEqual(["0040", "2913", "3127", "7085", "8268"]);
-    expect(RELEASED.map((id) => decode(id)!.capital.name)).toEqual(["Seoul", "Kyiv", "Stockholm", "Nairobi", "Mexico City"]);
+  test("every capital has one hero edition: the owner's five as they are, every other AB + B + A", () => {
+    expect(heroIdOf("31")).toBe("3127");
+    expect(heroIdOf("29")).toBe("2913");
+    expect(heroIdOf("00")).toBe("0040");
+    expect(heroIdOf("70")).toBe("7085");
+    expect(heroIdOf("82")).toBe("8268");
+    expect(heroIdOf("01")).toBe("0110");
+    expect(heroIdOf("47")).toBe("4774");
+    expect(heroIdOf("99")).toBe("9999");
+    expect(RELEASED.length).toBe(100);
+    expect(new Set(RELEASED.map((id) => id.slice(0, 2))).size).toBe(100);
+  });
+
+  test("the owner's five lead, the rest follow A to Z", () => {
+    expect(RELEASED.slice(0, 5).map((id) => decode(id)!.capital.name)).toEqual(["Seoul", "Kyiv", "Stockholm", "Nairobi", "Mexico City"]);
+    const rest = RELEASED.slice(5).map((id) => decode(id)!.capital.name);
+    expect(rest).toEqual([...rest].sort((a, b) => a.localeCompare(b, "en")));
   });
 
   test("all five have their fixed photos: main, small copy and three close-ups", () => {
-    for (const id of RELEASED) {
+    for (const id of RELEASED.slice(0, 5)) {
       for (const kind of ["main", "thumb", "heel-tab", "symbol", "lace-tag"]) {
         expect(existsSync(join(import.meta.dir, "../assets/editions", `${id}-${kind}.jpg`))).toBe(true);
       }
@@ -144,7 +187,7 @@ describe("released editions", () => {
   });
 
   test("the owner's exact stories", () => {
-    expect(RELEASED.map((id) => decode(id)!.story)).toEqual([
+    expect(RELEASED.slice(0, 5).map((id) => decode(id)!.story)).toEqual([
       "Born in Seoul, carrying its magpie, it moves light as mesh to a topographic rhythm.",
       "Born in Kyiv, carrying its chestnut leaf, it moves soft as suede to a dotted rhythm.",
       "Born in Stockholm, carrying its three crowns, it moves steady as leather to a gridded rhythm.",
@@ -156,9 +199,26 @@ describe("released editions", () => {
   test("names and lace tags carry no number", () => {
     for (const id of RELEASED) {
       const shoe = decode(id)!;
-      expect(shoe.name).not.toMatch(/\d/);
-      expect(Object.values(closeUpTitles(shoe)).join(" ")).not.toMatch(/\d/);
+      // A symbol the owner named with a number of its own (Lisbon's "Tram 28") is not an edition number.
+      const own = (text: string) => text.replace(shoe.capital.symbol, "");
+      expect(own(shoe.name)).not.toMatch(/\d/);
+      expect(own(Object.values(closeUpTitles(shoe)).join(" "))).not.toMatch(/\d/);
     }
     expect(closeUpTitles(decode("8268")!)["lace-tag"]).toBe("Lace tag · MEXICO CITY");
+  });
+});
+
+describe("the server describes the same capitals", () => {
+  test("its copy of the capitals matches the owner's list, and both agree on every hero edition", () => {
+    expect(HERO_CAPITALS).toEqual(
+      CAPITALS.map((c) => ({
+        code: c.code,
+        name: c.name,
+        heel: c.scriptPending ? c.name : c.localName,
+        symbol: c.symbol,
+        accent: c.accent,
+      })),
+    );
+    for (const c of CAPITALS) expect(serverHeroIdOf(c.code)).toBe(heroIdOf(c.code));
   });
 });

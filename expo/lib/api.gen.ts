@@ -42,6 +42,18 @@ export function deleteAccount(): Promise<DeleteAccountOutput> {
   return api.delete<DeleteAccountOutput>(`/api/public/account`);
 }
 
+export interface GetEditionPhotosOutput {
+  photos: {
+    editionId: string;
+    kind: "main" | "heel-tab" | "symbol" | "lace-tag" | "__unknown__";
+    url: string;
+    updatedAt: string;
+  }[];
+}
+export function getEditionPhotos(): Promise<GetEditionPhotosOutput> {
+  return api.get<GetEditionPhotosOutput>(`/api/public/editions`).then((data) => _knownEnums(data, {"props":{"photos":{"items":{"props":{"kind":{"enum":["main","heel-tab","symbol","lace-tag"]}}}}}}) as GetEditionPhotosOutput);
+}
+
 export interface GetMeOutput {
   email: string | null;
   canRegenerate: boolean;

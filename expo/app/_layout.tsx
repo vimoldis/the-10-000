@@ -25,6 +25,7 @@ import { OSBridge } from "../components/os/OSBridge";
 import { ProfileButton } from "../components/ProfileButton";
 import { ExpandHost } from "../components/ui/ExpandCard";
 import { clearAccount, loadAccount } from "../lib/account";
+import { loadPhotos } from "../lib/photos";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
 import { useSession } from "../lib/supabase-auth";
 import { navigationThemes, useAppColorScheme, useThemeColors } from "../lib/theme";
@@ -88,7 +89,12 @@ export default function RootLayout() {
     document.documentElement.classList.toggle("dark", scheme === "dark");
   }, [scheme]);
 
-  // Everything behind sign-in: the account is read when someone signs in and dropped when they sign out.
+  // The photos are read from storage for everyone, signed in or not.
+  useEffect(() => {
+    void loadPhotos();
+  }, []);
+
+  // Browsing needs no account. The account (My pair, the owner's Regenerate) is read when someone signs in.
   const { session, loading } = useSession();
   const userId = session?.user.id ?? null;
   useEffect(() => {
@@ -133,7 +139,8 @@ export default function RootLayout() {
                     <Stack.Protected guard={!signedIn}>
                       <Stack.Screen name="sign-in" />
                     </Stack.Protected>
-                    <Stack.Protected guard={signedIn}>
+                    {/* Open to everyone: looking at the pairs needs no account. */}
+                    <Stack.Protected guard={true}>
                       <Stack.Screen name="(tabs)" />
                       <Stack.Screen
                         name="capital/[code]"

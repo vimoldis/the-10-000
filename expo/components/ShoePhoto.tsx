@@ -3,8 +3,8 @@ import { useState } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 
 import { useToast } from "@/components/ui/Toast";
-import { regenerate, useCanRegenerate, usePhotoOverride } from "@/lib/account";
-import { closeUpTitles, photosOf } from "@/lib/photos";
+import { regenerate, useCanRegenerate } from "@/lib/account";
+import { closeUpTitles, usePhotoSource } from "@/lib/photos";
 import { decode } from "@/lib/shoe";
 import { useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
@@ -25,15 +25,15 @@ type Props = {
 /** The edition's ivory photo at 4:3, framed like an artwork on the black page (soft corners, no shadow), or a quiet "Coming soon" plate for an edition that is not open yet. */
 export function ShoePhoto({ id, size = "full", closeUp, regenerable, bare }: Props) {
   const shoe = id ? decode(id) : null;
-  const photos = shoe ? photosOf(shoe.id) : undefined;
   const kind = closeUp ?? "main";
-  const regenerated = usePhotoOverride(id ?? "", kind);
+  // The stored photo, else the built-in file; nothing while this photo is not made yet.
+  const source = usePhotoSource(id ?? "", kind, size === "thumb");
   const owner = useCanRegenerate();
   const colors = useThemeColors();
   const toast = useToast();
   const [busy, setBusy] = useState(false);
 
-  if (!shoe || !photos) {
+  if (!shoe || !source) {
     return (
       <View
         className={cn("w-full items-center justify-center border-hairline border-foreground/15 bg-card", size === "thumb" ? "rounded-control" : "rounded-card")}
@@ -55,14 +55,6 @@ export function ShoePhoto({ id, size = "full", closeUp, regenerable, bare }: Pro
       </View>
     );
   }
-
-  const builtIn = closeUp
-    ? photos.closeUps.find((c) => c.key === closeUp)!.source
-    : size === "thumb"
-      ? photos.thumb
-      : photos.main;
-  // A photo the owner regenerated replaces the built-in one.
-  const source = regenerated ? { uri: regenerated } : builtIn;
 
   const again = async () => {
     setBusy(true);

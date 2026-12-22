@@ -27,6 +27,8 @@ const gallery = {
   mutedForeground: "#98958f",
   accent: "#cde05f",
   accentForeground: "#0b0b0b",
+  highlight: "#2f6bff",
+  highlightForeground: "#ffffff",
   destructive: "#ff6961",
   destructiveForeground: "#0b0b0b",
   border: "#292826",

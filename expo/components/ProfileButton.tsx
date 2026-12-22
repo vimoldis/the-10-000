@@ -1,3 +1,4 @@
+import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useState } from "react";
 import { Modal, Pressable, Text, View } from "react-native";
@@ -5,7 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Btn } from "@/components/Btn";
 import { Label, Serif } from "@/components/Type";
-import { useAccountEmail } from "@/lib/account";
+import { useAccountEmail, useSignedIn } from "@/lib/account";
 import { deleteAccount } from "@/lib/api.gen";
 import { signOut } from "@/lib/supabase-auth";
 import { symbolProps } from "@/lib/symbols";
@@ -16,6 +17,8 @@ export function ProfileButton() {
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
   const email = useAccountEmail();
+  const signedIn = useSignedIn();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<"menu" | "delete" | "deleting" | "failed">("menu");
 
@@ -38,8 +41,9 @@ export function ProfileButton() {
     <>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Profile"
-        onPress={() => setOpen(true)}
+        accessibilityLabel={signedIn ? "Profile" : "Sign in"}
+        // Signed out, the icon leads to sign-in; signed in, it opens the account sheet with Sign out.
+        onPress={() => (signedIn ? setOpen(true) : router.push("/sign-in"))}
         className="min-h-[44px] min-w-[44px] items-center justify-center rounded-full active:opacity-60"
       >
         <SymbolView {...symbolProps("person.circle")} size={24} tintColor={colors.foreground} />

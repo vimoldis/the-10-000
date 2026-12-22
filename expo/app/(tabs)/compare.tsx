@@ -11,7 +11,8 @@ import { useToast } from "@/components/ui/Toast";
 import { success, tick } from "@/lib/haptics";
 import { useWide } from "@/lib/layout";
 import { getMyPair, setComparePair, setMyPair, useComparePair, useMyPair } from "@/lib/pairs";
-import { AVAILABLE, isAvailable, randomAvailable } from "@/lib/photos";
+import { isSignedIn } from "@/lib/account";
+import { isAvailable, randomAvailable, useAvailable } from "@/lib/photos";
 import { decode, type Shoe } from "@/lib/shoe";
 
 export default function CompareScreen() {
@@ -21,20 +22,27 @@ export default function CompareScreen() {
   const router = useRouter();
   const toast = useToast();
   const myPair = useMyPair();
+  const available = useAvailable();
   const pair = useComparePair();
   const shoes = pair.filter(isAvailable).map((id) => decode(id)!);
   // Two columns always: the second waits as "Coming soon" while only one edition is open.
   const columns: (Shoe | null)[] = [shoes[0] ?? null, shoes[1] ?? null];
-  const canShuffle = AVAILABLE.length > 2;
+  const canShuffle = available.length > 2;
 
   const randomPair = () => {
     tick();
-    const a = randomAvailable(pair) ?? randomAvailable() ?? AVAILABLE[0];
+    const a = randomAvailable(pair) ?? randomAvailable() ?? available[0];
     const b = randomAvailable([...pair, a]) ?? randomAvailable([a]);
     setComparePair(b ? [a, b] : [a]);
   };
 
   const pick = (shoe: Shoe) => {
+    // Browsing needs no account; a pick is saved to one.
+    if (!isSignedIn()) {
+      toast.show({ message: "Sign in to save your pair" });
+      router.push("/sign-in");
+      return;
+    }
     const before = getMyPair();
     success();
     toast.show({ message: "Saved as My pair", action: { label: "Undo", onPress: () => void setMyPair(before) } });

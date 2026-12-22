@@ -2,8 +2,8 @@ import { SymbolView } from "expo-symbols";
 import { type ReactNode, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
-import { setFilters, toggle, useFilters } from "@/lib/filters";
-import { BASES, MATERIALS, PATTERNS } from "@/lib/shoe";
+import { clearFilters, setFilters, toggle, useFilters } from "@/lib/filters";
+import { BASES, MATERIALS, PATTERNS, REGIONS } from "@/lib/shoe";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 
@@ -36,14 +36,26 @@ function ChipRow({ label, wrap, children }: { label: string; wrap?: boolean; chi
 }
 
 /** Pattern, material and base: the filters that decide which of a capital's 100 editions are shown. Full bleed. */
-export function EditionFilters({ startOpen = false, wrap }: { startOpen?: boolean; /** Chips wrap in a narrow column instead of scrolling sideways. */ wrap?: boolean }) {
+export function EditionFilters({
+  startOpen = false,
+  wrap,
+  regions,
+}: {
+  startOpen?: boolean;
+  /** Chips wrap in a narrow column instead of scrolling sideways. */
+  wrap?: boolean;
+  /** The screen also shows region buttons: "Clear" turns those off too. */
+  regions?: boolean;
+}) {
   const filters = useFilters();
   const colors = useThemeColors();
   const chosen = [
-    filters.pattern !== null ? PATTERNS[filters.pattern] : null,
-    filters.material !== null ? MATERIALS[filters.material] : null,
-    filters.base !== null ? BASES.find((b) => b.value === filters.base)!.label : null,
-  ].filter((v): v is string => v !== null);
+    ...filters.patterns.map((i) => PATTERNS[i]),
+    ...filters.materials.map((i) => MATERIALS[i]),
+    ...filters.bases.map((value) => BASES.find((b) => b.value === value)!.label),
+  ];
+  const anyOn = chosen.length > 0 || (regions === true && filters.regions.length > 0);
+  const summary = [...(regions ? filters.regions.map((i) => REGIONS[i]) : []), ...chosen];
   const [open, setOpen] = useState(startOpen || chosen.length > 0);
 
   return (
@@ -59,15 +71,16 @@ export function EditionFilters({ startOpen = false, wrap }: { startOpen?: boolea
           <View className="flex-1">
             <Label className="text-foreground">Edition filters</Label>
             <Text className="mt-inline font-archivo text-[14px] leading-[20px] text-muted-foreground">
-              {chosen.length ? chosen.join(", ") : "Any pattern, material and base"}
+              {summary.length ? summary.join(", ") : "Any pattern, material and base"}
             </Text>
           </View>
           <SymbolView {...symbolProps(open ? "chevron.up" : "chevron.down")} size={18} tintColor={colors.mutedForeground} />
         </Pressable>
-        {chosen.length ? (
+        {anyOn ? (
           <Pressable
             accessibilityRole="button"
-            onPress={() => setFilters({ pattern: null, material: null, base: null })}
+            accessibilityLabel="Clear all filters"
+            onPress={() => (regions ? clearFilters() : setFilters({ patterns: [], materials: [], bases: [] }))}
             className="ml-item min-h-[44px] min-w-[44px] items-center justify-center active:opacity-60"
           >
             <Label className="text-foreground">Clear</Label>
@@ -82,8 +95,8 @@ export function EditionFilters({ startOpen = false, wrap }: { startOpen?: boolea
               <Chip
                 key={pattern}
                 label={pattern}
-                selected={filters.pattern === i}
-                onPress={() => setFilters({ pattern: toggle(filters.pattern, i) })}
+                selected={filters.patterns.includes(i)}
+                onPress={() => setFilters({ patterns: toggle(filters.patterns, i) })}
               />
             ))}
           </ChipRow>
@@ -92,8 +105,8 @@ export function EditionFilters({ startOpen = false, wrap }: { startOpen?: boolea
               <Chip
                 key={material}
                 label={material}
-                selected={filters.material === i}
-                onPress={() => setFilters({ material: toggle(filters.material, i) })}
+                selected={filters.materials.includes(i)}
+                onPress={() => setFilters({ materials: toggle(filters.materials, i) })}
               />
             ))}
           </ChipRow>
@@ -102,8 +115,8 @@ export function EditionFilters({ startOpen = false, wrap }: { startOpen?: boolea
               <Chip
                 key={base.value}
                 label={base.label}
-                selected={filters.base === base.value}
-                onPress={() => setFilters({ base: toggle(filters.base, base.value) })}
+                selected={filters.bases.includes(base.value)}
+                onPress={() => setFilters({ bases: toggle(filters.bases, base.value) })}
               />
             ))}
           </ChipRow>

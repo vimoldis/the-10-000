@@ -14,7 +14,8 @@ import { useToast } from "@/components/ui/Toast";
 import { success } from "@/lib/haptics";
 import { readable, useWide } from "@/lib/layout";
 import { getMyPair, setMyPair, useMyPair } from "@/lib/pairs";
-import { closeUpTitles, photosOf } from "@/lib/photos";
+import { isSignedIn } from "@/lib/account";
+import { CLOSE_UPS, closeUpTitles, useAvailable } from "@/lib/photos";
 import { decode } from "@/lib/shoe";
 import { SHARE_LABEL, shareLink } from "@/lib/share-link";
 import { useToastClearance } from "@/lib/toast-clearance";
@@ -33,7 +34,7 @@ export default function PassportScreen() {
   const raw = String(params.id ?? "");
   const shoe = decode(raw);
   const myPair = useMyPair();
-  const photos = shoe ? photosOf(shoe.id) : undefined;
+  const open = useAvailable().includes(shoe?.id ?? "");
 
   if (!shoe) {
     return (
@@ -47,7 +48,7 @@ export default function PassportScreen() {
     );
   }
 
-  if (!photos) {
+  if (!open) {
     return (
       <View className="flex-1 justify-center bg-background px-margin">
         <View className="w-full max-w-[640px] self-center">
@@ -66,6 +67,12 @@ export default function PassportScreen() {
   const isMine = myPair === shoe.id;
 
   const pick = () => {
+    // Browsing needs no account; a pick is saved to one.
+    if (!isSignedIn()) {
+      toast.show({ message: "Sign in to save your pair" });
+      router.push("/sign-in");
+      return;
+    }
     const before = getMyPair();
     success();
     toast.show({ message: "Saved as My pair", action: { label: "Undo", onPress: () => void setMyPair(before) } });
@@ -107,10 +114,10 @@ export default function PassportScreen() {
     </View>
   );
 
-  const closeUps = photos.closeUps.map((closeUp) => (
-    <View key={closeUp.key} className={wide ? "flex-1" : "mt-inset"}>
-      <ShoePhoto id={shoe.id} closeUp={closeUp.key} regenerable />
-      <Label className="mt-stack">{titles[closeUp.key]}</Label>
+  const closeUps = CLOSE_UPS.map((key) => (
+    <View key={key} className={wide ? "flex-1" : "mt-inset"}>
+      <ShoePhoto id={shoe.id} closeUp={key} regenerable />
+      <Label className="mt-stack">{titles[key]}</Label>
     </View>
   ));
 

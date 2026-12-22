@@ -25,10 +25,15 @@ export default function FindScreen() {
   const wide = useWide();
   const filters = useFilters();
   const [focused, setFocused] = useState(false);
-  const results = findCapitals(filters.query, filters.region);
+  const results = findCapitals(filters.query, filters.regions);
 
   const regions = REGIONS.map((region, i) => (
-    <Chip key={region} label={region} selected={filters.region === i} onPress={() => setFilters({ region: toggle(filters.region, i) })} />
+    <Chip
+      key={region}
+      label={region}
+      selected={filters.regions.includes(i)}
+      onPress={() => setFilters({ regions: toggle(filters.regions, i) })}
+    />
   ));
 
   // Search, regions and the edition filters: a strip above the list on a phone, the sidebar on a wide window.
@@ -49,7 +54,7 @@ export default function FindScreen() {
           clearButtonMode="while-editing"
           className={cn(
             "min-h-[52px] rounded-full border-hairline bg-transparent px-[20px] font-archivo text-[16px]",
-            focused ? "border-accent" : "border-foreground/30",
+            focused ? "border-highlight" : "border-foreground/30",
           )}
         />
       </View>
@@ -72,7 +77,7 @@ export default function FindScreen() {
       )}
 
       <View className={wide ? "mt-group" : "mt-inset"}>
-        <EditionFilters wrap={wide} startOpen={wide} />
+        <EditionFilters wrap={wide} startOpen={wide} regions />
       </View>
     </View>
   );
@@ -87,7 +92,7 @@ export default function FindScreen() {
       <Text className="mt-stack font-archivo text-[15px] leading-[22px] text-muted-foreground">
         Try a country or a capital, or clear the search and region.
       </Text>
-      <Btn label="Show all capitals" className="mt-inset self-start" onPress={() => setFilters({ query: "", region: null })} />
+      <Btn label="Show all capitals" className="mt-inset self-start" onPress={() => setFilters({ query: "", regions: [] })} />
     </View>
   );
 
