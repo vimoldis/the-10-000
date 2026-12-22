@@ -15,7 +15,7 @@ export function useBottomClearance(): number {
 
 /**
  * The thin bar across the top: "The 10,000" on the left, the profile icon on the right.
- * On a wide window Find, Compare and My pair sit beside the profile icon; on a phone they are the tabs at the bottom.
+ * On a wide window Find and My pair sit beside the profile icon; on a phone they are the tabs at the bottom.
  */
 export function TopNav({ className }: { className?: string }) {
   const wide = useWide();

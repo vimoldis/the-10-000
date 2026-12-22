@@ -24,7 +24,7 @@ type Props = {
   fade?: number;
 };
 
-/** The edition's ivory photo at 4:3, framed like an artwork on the black page (soft corners, no shadow), or a quiet "Coming soon" plate for an edition that is not open yet. */
+/** The edition's ivory photo at 4:3, framed like an artwork on the black page (soft corners, no shadow). Nothing at all for a photo that is not made yet. */
 export function ShoePhoto({ id, size = "full", closeUp, regenerable, bare, fade = 150 }: Props) {
   const shoe = id ? decode(id) : null;
   const kind = closeUp ?? "main";
@@ -35,28 +35,8 @@ export function ShoePhoto({ id, size = "full", closeUp, regenerable, bare, fade 
   const toast = useToast();
   const [busy, setBusy] = useState(false);
 
-  if (!shoe || !source) {
-    return (
-      <View
-        className={cn("w-full items-center justify-center border-hairline border-foreground/15 bg-card", size === "thumb" ? "rounded-control" : "rounded-card")}
-        style={{ aspectRatio: 4 / 3 }}
-        accessibilityLabel={shoe ? `${shoe.capital.name}, ${shoe.pattern}, ${shoe.material}: coming soon` : undefined}
-      >
-        {shoe ? (
-          <Text
-            className={
-              size === "thumb"
-                ? "font-archivo-md text-[11px] uppercase leading-[16px] text-muted-foreground"
-                : "font-archivo-md text-[12px] uppercase leading-[16px] text-muted-foreground"
-            }
-            style={{ letterSpacing: 1.6 }}
-          >
-            Coming soon
-          </Text>
-        ) : null}
-      </View>
-    );
-  }
+  // Never an empty box: a photo that is not made yet is simply not there.
+  if (!shoe || !source) return null;
 
   const again = async () => {
     setBusy(true);

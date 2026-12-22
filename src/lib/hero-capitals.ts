@@ -23,7 +23,7 @@ export const HERO_CAPITALS: readonly HeroCapital[] = [
   {"code":"09","name":"Dublin","heel":"Baile Átha Cliath","symbol":"Ha'penny Bridge","accent":"#169B62"},
   {"code":"10","name":"Paris","heel":"Paris","symbol":"Eiffel Tower outline","accent":"#1D2B4F"},
   {"code":"11","name":"Amsterdam","heel":"Amsterdam","symbol":"Canal-house gables","accent":"#E35205"},
-  {"code":"12","name":"Brussels","heel":"Bruxelles / Brussel","symbol":"Comic speech bubble","accent":"#FFD200"},
+  {"code":"12","name":"Brussels","heel":"BRUSSELS","symbol":"Comic speech bubble","accent":"#FFD200"},
   {"code":"13","name":"Luxembourg","heel":"Lëtzebuerg","symbol":"Adolphe Bridge arch","accent":"#00A3E0"},
   {"code":"14","name":"Berlin","heel":"Berlin","symbol":"Bear","accent":"#3D3D3D"},
   {"code":"15","name":"Vienna","heel":"Wien","symbol":"Giant Ferris wheel","accent":"#B5121B"},

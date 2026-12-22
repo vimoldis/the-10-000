@@ -21,8 +21,8 @@ export const MATERIALS = ["Leather", "Suede", "Canvas", "Mesh", "Reflective"] as
 
 export type Base = "white" | "accent";
 export const BASES: readonly { value: Base; label: string }[] = [
-  { value: "white", label: "White base" },
-  { value: "accent", label: "Accent base" },
+  { value: "white", label: "Colour on details" },
+  { value: "accent", label: "Colour on body" },
 ];
 
 // Words for the story template: {quality} follows the material, {rhythm} follows the pattern.
@@ -51,7 +51,7 @@ export type Shoe = {
   colourIndex: number;
   materialIndex: number;
   material: (typeof MATERIALS)[number];
-  /** false: white base with accent overlays. true: accent base with white overlays. */
+  /** Colour placement. false: colour on details (white body, accent overlays). true: colour on body (accent body, white overlays). */
   accentBase: boolean;
   base: Base;
   baseLabel: string;
@@ -86,7 +86,7 @@ export const CAPITALS_AZ: readonly Capital[] = [...CAPITALS].sort(byName);
 
 /**
  * The hero editions, one per capital: the owner's first five in her order, then the rest A to Z by capital.
- * Every other ID is hidden behind "Coming soon", and so is a hero edition whose photos are not made yet.
+ * A hero edition whose photos are not made yet stays out of the slider.
  */
 export const RELEASED: readonly string[] = [
   ...OWN_ORDER,
@@ -135,7 +135,7 @@ export function decode(id: string): Shoe | null {
   const materialIndex = Math.floor(colourIndex / 2);
   const material = MATERIALS[materialIndex];
   const accentBase = colourIndex % 2 === 1;
-  const baseLabel = accentBase ? "Accent base, white overlays" : "White base, accent overlays";
+  const baseLabel = accentBase ? "Colour on body" : "Colour on details";
   return {
     id,
     capital,
@@ -185,7 +185,7 @@ const fold = (text: string) =>
     .trim();
 
 /**
- * Capitals whose country or capital (or local name) holds the search text, within the chosen regions when any are
+ * Capitals whose country or capital (or local name) holds the search text, within the chosen region when one is
  * chosen. Always A to Z by capital name.
  */
 export function findCapitals(query: string, regions: readonly number[] = []): Capital[] {
@@ -197,19 +197,38 @@ export function findCapitals(query: string, regions: readonly number[] = []): Ca
   });
 }
 
-/** Several values of one kind can be chosen at once; an empty list means any. */
+/** What is chosen in each filter group: one value at most, and an empty list means no choice. */
 export type EditionFilter = { patterns: readonly number[]; materials: readonly number[]; bases: readonly Base[] };
 
-/** The IDs of a capital's editions (100 with no filter) that match the chosen patterns, materials and bases. */
-export function editionsOf(code: string, filter: EditionFilter): string[] {
-  const ids: string[] = [];
-  for (let c = 0; c < 10; c++) {
-    if (filter.patterns.length && !filter.patterns.includes(c)) continue;
-    for (let d = 0; d < 10; d++) {
-      if (filter.materials.length && !filter.materials.includes(Math.floor(d / 2))) continue;
-      if (filter.bases.length && !filter.bases.includes(d % 2 === 1 ? "accent" : "white")) continue;
-      ids.push(`${code}${c}${d}`);
-    }
+/**
+ * The edition a capital's chooser asks for: its hero edition, with the pattern, material and colour placement
+ * replaced by whichever of them is chosen.
+ */
+export function chosenEdition(code: string, filter: EditionFilter): string {
+  const hero = heroIdOf(code);
+  const pattern = filter.patterns[0] ?? Number(hero[2]);
+  const material = filter.materials[0] ?? Math.floor(Number(hero[3]) / 2);
+  const base = filter.bases[0] ?? (Number(hero[3]) % 2 === 1 ? "accent" : "white");
+  return `${code}${pattern}${material * 2 + (base === "accent" ? 1 : 0)}`;
+}
+
+/**
+ * The edition to show for a wanted one, out of the editions that have a photo: the wanted one itself when it is
+ * among them, otherwise the closest of the same capital. The same pattern counts first, then the same material,
+ * then the same colour placement; among equals the capital's hero edition leads. Null when the capital has none.
+ */
+export function closestEdition(wanted: string, withPhoto: readonly string[]): string | null {
+  const code = wanted.slice(0, 2);
+  const hero = heroIdOf(code);
+  const score = (id: string) =>
+    (id[2] === wanted[2] ? 4 : 0) +
+    (Math.floor(Number(id[3]) / 2) === Math.floor(Number(wanted[3]) / 2) ? 2 : 0) +
+    (Number(id[3]) % 2 === Number(wanted[3]) % 2 ? 1 : 0) +
+    (id === hero ? 0.5 : 0);
+  let best: string | null = null;
+  for (const id of withPhoto) {
+    if (id.slice(0, 2) !== code) continue;
+    if (best === null || score(id) > score(best)) best = id;
   }
-  return ids;
+  return best;
 }

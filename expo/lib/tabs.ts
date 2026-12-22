@@ -4,7 +4,7 @@ import type { AndroidSymbol, SFSymbol } from "expo-symbols";
 export const TABS: readonly {
   name: string;
   /** Where the place lives. */
-  href: "/" | "/find" | "/compare" | "/my-pair";
+  href: "/" | "/find" | "/my-pair";
   title: string;
   sf: { default: SFSymbol; selected: SFSymbol };
   md: AndroidSymbol;
@@ -19,13 +19,5 @@ export const TABS: readonly {
     web: "view_carousel",
   },
   { name: "find", href: "/find", title: "Find", sf: { default: "magnifyingglass", selected: "magnifyingglass" }, md: "search", web: "search" },
-  {
-    name: "compare",
-    href: "/compare",
-    title: "Compare",
-    sf: { default: "square.split.2x1", selected: "square.split.2x1.fill" },
-    md: "compare",
-    web: "compare",
-  },
   { name: "my-pair", href: "/my-pair", title: "My pair", sf: { default: "bookmark", selected: "bookmark.fill" }, md: "bookmark", web: "bookmark" },
 ];

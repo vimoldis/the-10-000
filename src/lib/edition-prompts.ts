@@ -118,6 +118,11 @@ const PATTERNS: readonly (((colour: string) => string) | null)[] = [
   (c) => `a smooth gradient fade into ${c}`,
 ];
 
+// A symbol the owner worded herself, by capital code. Brussels (22 Dec 2026): only a small comic speech bubble.
+const OWN_EMBROIDERY: Record<string, string> = {
+  "12": "only one small empty comic speech bubble in yellow and black thread, with no statues, no figures, no people, no letters or words",
+};
+
 /** A plain name for an accent colour, so the request reads "deep blue (#1F3A68)". */
 export function colourName(hex: string): string {
   const n = parseInt(hex.slice(1), 16);
@@ -167,7 +172,9 @@ function describe(capital: HeroCapital, id: string): Edition {
     heel: capital.heel,
     thread: name,
     tongue: capital.heel.toUpperCase() === city ? city : `${city} · ${capital.heel}`,
-    emb: `the city's symbol, ${capital.symbol.toLowerCase()}, as a small picture in ${name} thread with a few natural colours, with no letters or words`,
+    emb:
+      OWN_EMBROIDERY[capital.code] ??
+      `the city's symbol, ${capital.symbol.toLowerCase()}, as a small picture in ${name} thread with a few natural colours, with no letters or words`,
   };
 }
 
@@ -223,4 +230,15 @@ export function editionPrompt(id: string, kind: PhotoKind): string | null {
     return `Close-up of the lateral heel panel of the Nike Air Force 1 Low with fine embroidery: ${e.emb}, thread texture visible, the whole embroidery inside the frame. ${same}`;
   }
   return `Close-up of the small metal lace tag on the laces of the Nike Air Force 1 Low, engraved with the word '${e.city}' in capital letters, the whole word readable, no number on it. ${same}`;
+}
+
+/** The request that changes one thing in a photo that already exists and keeps the rest of it as it is. */
+export function changePrompt(change: string): string {
+  return [
+    "Edit the reference photo of this Nike Air Force 1 Low and keep everything in it exactly as it is:",
+    "the shoe's shape, materials, colours and stitching, every text and embroidery that is not named below,",
+    `the ${GROUND}, the same camera angle, framing and lighting.`,
+    `Change only this: ${change}`,
+    `Sharp focus, high detail, 4:3. ${NEGATIVE}`,
+  ].join(" ");
 }

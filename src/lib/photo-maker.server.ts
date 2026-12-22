@@ -1,6 +1,6 @@
 import { editImage } from "@lovable.dev/ai-gateway";
 
-import { editionPrompt, isOwnHero, isPatternEdition, type PhotoKind } from "./edition-prompts";
+import { changePrompt, editionPrompt, isOwnHero, isPatternEdition, type PhotoKind } from "./edition-prompts";
 
 // Makes and stores the editions' photos. Nothing here runs for a visitor: only the owner's Regenerate and the
 // one-off script that filled the set (scripts/generate-hero-photos.ts) call makePhoto.
@@ -36,10 +36,11 @@ export async function storedPhotos(editionId?: string): Promise<PhotoRow[]> {
  * Makes one photo of one hero edition and saves it at once: the file to storage, then its row.
  * Every photo is made from a reference so the set stays one shoe seen one way: a close-up from the edition's
  * own main photo, a first main photo from one of the owner's five with the same base (white or accent).
+ * With `change`, the photo that is already saved is edited instead: only what `change` names differs.
  * Each call is one paid request: the callers decide whether a photo is needed, this never checks.
  */
-export async function makePhoto(editionId: string, kind: PhotoKind): Promise<PhotoRow> {
-  const prompt = editionPrompt(editionId, kind);
+export async function makePhoto(editionId: string, kind: PhotoKind, change?: string): Promise<PhotoRow> {
+  const prompt = change ? changePrompt(change) : editionPrompt(editionId, kind);
   if (!prompt) throw new PhotoError(404, "This edition has no description to make a photo from");
   const db = await admin();
 
@@ -53,7 +54,12 @@ export async function makePhoto(editionId: string, kind: PhotoKind): Promise<Pho
   if (kind !== "main" && !current && !builtIn) throw new PhotoError(409, "The main photo comes first");
   const style = Number(editionId[3]) % 2 === 1 ? "base/3127-main.jpg" : "base/0040-main.jpg";
   // A Seoul pattern edition is always made from #3127 itself, so only the pattern differs.
-  const from = isPatternEdition(editionId) ? "base/3127-main.jpg" : (current?.path ?? builtIn ?? style);
+  let from = isPatternEdition(editionId) ? "base/3127-main.jpg" : (current?.path ?? builtIn ?? style);
+  if (change) {
+    const saved = (await storedPhotos(editionId)).find((row) => row.kind === kind);
+    if (!saved) throw new PhotoError(409, "There is no saved photo to change");
+    from = saved.path;
+  }
   const reference = await db.storage.from(BUCKET).download(from);
   if (reference.error || !reference.data) throw new PhotoError(500, "The reference photo is missing");
 

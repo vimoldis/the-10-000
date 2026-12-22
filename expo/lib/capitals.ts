@@ -44,7 +44,7 @@ export const CAPITALS: readonly Capital[] = [
   {"code": "09", "country": "Ireland", "name": "Dublin", "localName": "Baile Átha Cliath", "symbol": "Ha'penny Bridge", "accent": "#169B62"},
   {"code": "10", "country": "France", "name": "Paris", "localName": "Paris", "symbol": "Eiffel Tower outline", "accent": "#1D2B4F"},
   {"code": "11", "country": "Netherlands", "name": "Amsterdam", "localName": "Amsterdam", "symbol": "Canal-house gables", "accent": "#E35205", "aliases": "Holland"},
-  {"code": "12", "country": "Belgium", "name": "Brussels", "localName": "Bruxelles / Brussel", "symbol": "Comic speech bubble", "accent": "#FFD200"},
+  {"code": "12", "country": "Belgium", "name": "Brussels", "localName": "BRUSSELS", "symbol": "Comic speech bubble", "accent": "#FFD200"},
   {"code": "13", "country": "Luxembourg", "name": "Luxembourg", "localName": "Lëtzebuerg", "symbol": "Adolphe Bridge arch", "accent": "#00A3E0"},
   {"code": "14", "country": "Germany", "name": "Berlin", "localName": "Berlin", "symbol": "Bear", "accent": "#3D3D3D"},
   {"code": "15", "country": "Austria", "name": "Vienna", "localName": "Wien", "symbol": "Giant Ferris wheel", "accent": "#B5121B"},

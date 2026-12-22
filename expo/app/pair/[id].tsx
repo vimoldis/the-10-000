@@ -1,4 +1,3 @@
-import * as Linking from "expo-linking";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useState } from "react";
@@ -20,7 +19,6 @@ import { CLOSE_UPS, closeUpTitles, isAvailable, useAvailable } from "@/lib/photo
 import { decode, heroIdOf, PATTERNS, patternFamily } from "@/lib/shoe";
 import { tick } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
-import { SHARE_LABEL, shareLink } from "@/lib/share-link";
 import { useToastClearance } from "@/lib/toast-clearance";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
@@ -62,12 +60,16 @@ export default function PassportScreen() {
     return (
       <View className="flex-1 justify-center bg-background px-margin">
         <View className="w-full max-w-[640px] self-center">
-          <ShoePhoto id={shoe.id} />
-          <Serif className="mt-inset">{shoe.name}</Serif>
+          <Serif>{shoe.name}</Serif>
           <Text className="mt-stack font-archivo text-[16px] leading-[25px] text-muted-foreground">
             {shoe.pattern}, {shoe.material}. This pair is coming soon.
           </Text>
-          <Btn label="See the editions that are here" variant="solid" className="mt-group self-start" onPress={() => router.replace("/")} />
+          <Btn
+            label="Choose editions"
+            variant="solid"
+            className="mt-group self-start"
+            onPress={() => router.replace(`/capital/${shoe.capital.code}`)}
+          />
         </View>
       </View>
     );
@@ -91,10 +93,8 @@ export default function PassportScreen() {
     });
   };
 
-  const share = async () => {
-    const said = await shareLink(Linking.createURL(`/pair/${shoe.id}`), `${shoe.name}, my pair from The 10,000`);
-    if (said) toast.show({ message: said });
-  };
+  // Opens this capital's edition chooser.
+  const choose = () => router.push(`/capital/${shoe.capital.code}`);
 
   const heading = (
     <View>
@@ -192,7 +192,7 @@ export default function PassportScreen() {
             <View className="mt-group">{facts}</View>
             <View className="mt-group flex-row items-center gap-item">
               {isMine ? <View className="flex-1">{mine}</View> : <Btn label="Pick this pair" variant="solid" onPress={pick} className="flex-1" />}
-              <Btn label={SHARE_LABEL} onPress={share} className="flex-1" />
+              <Btn label="Choose editions" onPress={choose} className="flex-1" />
             </View>
             <View className="mt-inset">{allEditions}</View>
           </View>
@@ -226,34 +226,29 @@ export default function PassportScreen() {
         className="flex-row items-center gap-item bg-background px-margin pt-item"
         style={{ ...readable, paddingBottom: Math.max(insets.bottom, 12) }}
       >
-        <Btn label={SHARE_LABEL} onPress={share} className="flex-1" />
-        {isMine ? <View className="flex-[1.4]">{mine}</View> : <Btn label="Pick this pair" variant="solid" onPress={pick} className="flex-[1.4]" />}
+        <Btn label="Choose editions" onPress={choose} className="flex-1" />
+        {isMine ? <View className="flex-1">{mine}</View> : <Btn label="Pick this pair" variant="solid" onPress={pick} className="flex-1" />}
       </View>
     </View>
   );
 }
 
-/** One pattern of the shoe as a small photo. The one shown has an ivory outline; one without a photo yet waits, dimmed. */
+/** One pattern of the shoe as a small photo. The one shown has an ivory outline; one without a photo yet is left out. */
 function PatternThumb({ id, index, selected, onPress }: { id: string; index: number; selected: boolean; onPress: () => void }) {
-  const ready = isAvailable(id);
   const name = PATTERNS[index] ?? "";
+  if (!isAvailable(id)) return null;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={ready ? `${name} pattern` : `${name} pattern, coming soon`}
-      accessibilityState={{ selected, disabled: !ready }}
-      disabled={!ready}
+      accessibilityLabel={`${name} pattern`}
+      accessibilityState={{ selected }}
       onPress={() => {
         tick();
         onPress();
       }}
       className={cn("w-[76px] rounded-card border p-[3px] active:opacity-70", selected ? "border-foreground" : "border-transparent")}
     >
-      {ready ? (
-        <ShoePhoto id={id} size="thumb" />
-      ) : (
-        <View className="w-full rounded-control border-hairline border-foreground/15 bg-card" style={{ aspectRatio: 4 / 3 }} />
-      )}
+      <ShoePhoto id={id} size="thumb" />
     </Pressable>
   );
 }

@@ -59,7 +59,7 @@ export function PassportFields({ shoe }: { shoe: Shoe }) {
       />
       <Field label="Pattern" value={shoe.pattern} icon={<PatternIcon index={shoe.patternIndex} size={20} />} />
       <Field label="Material" value={shoe.material} icon={<MaterialIcon index={shoe.materialIndex} size={20} />} />
-      <Field label="Base" value={shoe.baseLabel} swatch={capital.accent} />
+      <Field label="Colour placement" value={shoe.baseLabel} swatch={capital.accent} />
       <Field label="Symbol" value={capital.symbol} last />
     </View>
   );

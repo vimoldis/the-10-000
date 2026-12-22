@@ -1,11 +1,12 @@
-// The fixed photo set. An edition is open only when its main photo exists; every other ID shows "Coming soon".
+// The fixed photo set. An edition is open only when its main photo exists; an edition without one is never shown
+// as an empty box: a capital's chooser shows the closest edition that has a photo instead.
 // The owner's first five are files in assets/editions. Every other hero edition's photos were made once and are
 // read from storage, as links the server lists. Nothing here ever makes a photo: looking costs nothing.
 
 import { useSyncExternalStore } from "react";
 
 import { getEditionPhotos } from "./api.gen";
-import { closeUpTitles, patternFamily, RELEASED } from "./shoe";
+import { closeUpTitles, RELEASED } from "./shoe";
 
 export type PhotoKind = "main" | "heel-tab" | "symbol" | "lace-tag";
 export const CLOSE_UPS = ["heel-tab", "symbol", "lace-tag"] as const;
@@ -100,9 +101,16 @@ export function useAvailable(): readonly string[] {
 /** The editions that ship inside the app and are open before anything is read. */
 export const BUILT_IN: readonly string[] = available;
 
-/** Whether an edition can be opened: a hero edition with its main photo, or a pattern edition whose photo is stored. */
+/** Whether an edition has its main photo, built in or stored, and so can be shown and opened. */
 export function isAvailable(id: string): boolean {
-  return available.includes(id) || (patternFamily(id) !== null && stored[`${id}/main`] !== undefined);
+  return BUNDLED[id] !== undefined || stored[`${id}/main`] !== undefined;
+}
+
+/** The editions of one capital that have a main photo. Read it under useAvailable() so it follows new photos. */
+export function editionsWithPhoto(code: string): string[] {
+  const ids = new Set(Object.keys(BUNDLED).filter((id) => id.startsWith(code)));
+  for (const key of Object.keys(stored)) if (key.startsWith(code) && key.endsWith("/main")) ids.add(key.slice(0, 4));
+  return [...ids].sort();
 }
 
 /** Another open edition than the ones given, or null when there is none. */

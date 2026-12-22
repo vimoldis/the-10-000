@@ -35,7 +35,7 @@ function ChipRow({ label, wrap, children }: { label: string; wrap?: boolean; chi
   );
 }
 
-/** Pattern, material and base: the filters that decide which of a capital's 100 editions are shown. Full bleed. */
+/** Pattern, material and colour placement: the filters that decide which edition a capital's chooser shows. Full bleed. */
 export function EditionFilters({
   startOpen = false,
   wrap,
@@ -64,14 +64,14 @@ export function EditionFilters({
         <Pressable
           accessibilityRole="button"
           accessibilityState={{ expanded: open }}
-          accessibilityLabel="Edition filters: pattern, material and base"
+          accessibilityLabel="Edition filters: pattern, material and colour placement"
           onPress={() => setOpen(!open)}
           className="min-h-[44px] flex-1 flex-row items-center gap-stack active:opacity-60"
         >
           <View className="flex-1">
             <Label className="text-foreground">Edition filters</Label>
             <Text className="mt-inline font-archivo text-[14px] leading-[20px] text-muted-foreground">
-              {summary.length ? summary.join(", ") : "Any pattern, material and base"}
+              {summary.length ? summary.join(", ") : "Any pattern, material and colour placement"}
             </Text>
           </View>
           <SymbolView {...symbolProps(open ? "chevron.up" : "chevron.down")} size={18} tintColor={colors.mutedForeground} />
@@ -110,7 +110,7 @@ export function EditionFilters({
               />
             ))}
           </ChipRow>
-          <ChipRow wrap={wrap} label="Base">
+          <ChipRow wrap={wrap} label="Colour placement">
             {BASES.map((base) => (
               <Chip
                 key={base.value}

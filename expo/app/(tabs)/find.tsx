@@ -10,7 +10,7 @@ import { EditionFilters } from "@/components/EditionFilters";
 import { TopNav, useBottomClearance } from "@/components/TopNav";
 import { Label, Rule, Serif } from "@/components/Type";
 import { Input } from "@/components/ui/Input";
-import { setFilters, toggle, useFilters } from "@/lib/filters";
+import { choose, setFilters, useFilters } from "@/lib/filters";
 import { readable, useWide } from "@/lib/layout";
 import { type Capital, findCapitals, REGIONS } from "@/lib/shoe";
 import { symbolProps } from "@/lib/symbols";
@@ -32,7 +32,7 @@ export default function FindScreen() {
       key={region}
       label={region}
       selected={filters.regions.includes(i)}
-      onPress={() => setFilters({ regions: toggle(filters.regions, i) })}
+      onPress={() => setFilters({ regions: choose(filters.regions, i) })}
     />
   ));
 

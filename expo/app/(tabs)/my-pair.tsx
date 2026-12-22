@@ -11,7 +11,7 @@ import { MarkedLabel, Serif } from "@/components/Type";
 import { tick } from "@/lib/haptics";
 import { useWide } from "@/lib/layout";
 import { useSignedIn } from "@/lib/account";
-import { setComparePair, useMyPair } from "@/lib/pairs";
+import { useMyPair } from "@/lib/pairs";
 import { randomAvailable, useAvailable } from "@/lib/photos";
 import { decode } from "@/lib/shoe";
 
@@ -30,13 +30,6 @@ export default function MyPairScreen() {
     tick();
     const id = randomAvailable();
     if (id) router.push(`/pair/${id}`);
-  };
-
-  const compare = () => {
-    if (!shoe) return;
-    const other = randomAvailable([shoe.id]);
-    setComparePair(other ? [shoe.id, other] : [shoe.id]);
-    router.navigate("/compare");
   };
 
   return (
@@ -78,7 +71,6 @@ export default function MyPairScreen() {
                 <PassportFields shoe={shoe} />
               </View>
               <Btn label="View detail" variant="solid" className="mt-group" onPress={() => router.push(`/pair/${shoe.id}`)} />
-              <Btn label="Compare with another pair" className="mt-item" onPress={compare} />
             </View>
           </View>
         ) : (

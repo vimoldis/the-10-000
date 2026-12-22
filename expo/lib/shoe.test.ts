@@ -6,8 +6,8 @@ import { join } from "node:path";
 
 import { editionPrompt, SEOUL_PATTERN_IDS, heroIdOf as serverHeroIdOf } from "../../src/lib/edition-prompts";
 import { HERO_CAPITALS } from "../../src/lib/hero-capitals";
-import { choose, clearFilters, getFilters, setFilters, toggle } from "./filters";
-import { patternFamily, RELEASED, CAPITALS, cleanId, closeUpTitles, decode, editionsOf, findCapitals, heroIdOf, LOCAL_NAME_NOTE, randomId, REGIONS, withCapital } from "./shoe";
+import { choose, clearFilters, getFilters, setFilters } from "./filters";
+import { patternFamily, RELEASED, CAPITALS, cleanId, closeUpTitles, decode, chosenEdition, closestEdition, findCapitals, heroIdOf, LOCAL_NAME_NOTE, randomId, REGIONS, withCapital } from "./shoe";
 
 describe("ID rule ABCD", () => {
   test("AB = capital, C = pattern, D = colourway", () => {
@@ -105,26 +105,47 @@ describe("Find and filters", () => {
     expect(search).toEqual(sorted(search));
   });
 
-  test("regions narrow the results, and several can be chosen at once", () => {
+  test("a region narrows the results, and only one region is active at a time", () => {
     expect(findCapitals("", [3]).every((c) => c.code[0] === "3")).toBe(true);
-    expect(findCapitals("", [0, 3]).length).toBe(20);
     expect(findCapitals("Kyiv", [3])).toEqual([]);
-    expect(findCapitals("Kyiv", [2, 3]).map((c) => c.code)).toEqual(["29"]);
+    expect(findCapitals("Kyiv", [2]).map((c) => c.code)).toEqual(["29"]);
+    // Tapping another region moves the choice to it; tapping the active one turns it off.
+    expect(choose([0], 3)).toEqual([3]);
+    expect(choose([3], 3)).toEqual([]);
   });
 
-  test("pattern, material and base filter a capital's 100 editions, several of each at once", () => {
+  test("the chooser asks for the hero edition with whatever is chosen replaced", () => {
     const none = { patterns: [], materials: [], bases: [] };
-    expect(editionsOf("31", none).length).toBe(100);
-    expect(editionsOf("31", { ...none, patterns: [4] }).length).toBe(10);
-    expect(editionsOf("31", { ...none, patterns: [4, 7] }).length).toBe(20);
-    expect(editionsOf("31", { ...none, materials: [3] }).length).toBe(20);
-    expect(editionsOf("31", { ...none, materials: [0, 3] }).length).toBe(40);
-    expect(editionsOf("31", { ...none, bases: ["accent"] }).length).toBe(50);
-    expect(editionsOf("31", { ...none, bases: ["accent", "white"] }).length).toBe(100);
-    expect(editionsOf("31", { patterns: [4], materials: [3], bases: ["accent"] })).toEqual(["3147"]);
+    expect(chosenEdition("31", none)).toBe("3127");
+    expect(chosenEdition("31", { ...none, patterns: [4] })).toBe("3147");
+    expect(chosenEdition("31", { ...none, materials: [0] })).toBe("3121");
+    expect(chosenEdition("31", { ...none, bases: ["white"] })).toBe("3126");
+    expect(chosenEdition("01", { patterns: [5], materials: [4], bases: ["accent"] })).toBe("0159");
   });
 
-  test("Pattern, Material and Base hold one choice each: another button takes it over, the active one turns off", () => {
+  test("a combination without a photo shows the closest one of the same capital: pattern first, then material, then placement", () => {
+    const seoul = ["2913", "3107", "3127", "3147"];
+    expect(closestEdition("3147", seoul)).toBe("3147"); // its own photo
+    expect(closestEdition("3141", seoul)).toBe("3147"); // same pattern beats same material elsewhere
+    expect(closestEdition("3197", seoul)).toBe("3127"); // no such pattern: equal on the rest, the hero leads
+    expect(closestEdition("3140", ["3127", "3146", "3141"])).toBe("3141"); // same pattern twice: same material wins
+    expect(closestEdition("3140", ["3147", "3120"])).toBe("3147"); // pattern outweighs material and placement together
+    expect(closestEdition("3192", ["3107", "3112"])).toBe("3112"); // no pattern match: same material next
+    expect(closestEdition("3190", ["3103", "3114"])).toBe("3114"); // neither: same colour placement last
+    expect(closestEdition("8558", seoul)).toBeNull(); // a capital with no photo at all
+  });
+
+  test("one name on the shoe: Brussels is BRUSSELS, and its embroidery is only a speech bubble", () => {
+    expect(decode("1221")!.capital.localName).toBe("BRUSSELS");
+    const main = editionPrompt("1221", "main")!;
+    expect(main).toContain("Heel tab embroidered with the text 'BRUSSELS'");
+    expect(main).toContain("Tongue label: 'BRUSSELS'.");
+    expect(main).toContain("only one small empty comic speech bubble");
+    expect(main).toContain("no statues, no figures, no people");
+    for (const c of CAPITALS) expect(c.localName).not.toMatch(/\/|·/);
+  });
+
+  test("Pattern, Material and Colour placement hold one choice each: another button takes it over, the active one turns off", () => {
     expect(choose([], 4)).toEqual([4]);
     expect(choose([4], 7)).toEqual([7]);
     expect(choose([7], 7)).toEqual([]);
@@ -142,10 +163,8 @@ describe("Find and filters", () => {
     expect(editionPrompt("0550", "main")).toContain("leather with no print or pattern at all");
   });
 
-  test("a filter button turns on and off without touching the others, and Clear turns all off", () => {
-    expect(toggle([1], 4)).toEqual([1, 4]);
-    expect(toggle([1, 4], 1)).toEqual([4]);
-    setFilters({ query: "os", regions: [0, 3], patterns: [2], materials: [1], bases: ["white"] });
+  test("Clear turns every group off", () => {
+    setFilters({ query: "os", regions: [3], patterns: [2], materials: [1], bases: ["white"] });
     clearFilters();
     expect(getFilters()).toEqual({ query: "os", regions: [], patterns: [], materials: [], bases: [] });
   });
