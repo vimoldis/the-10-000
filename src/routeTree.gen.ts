@@ -10,33 +10,103 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiPublicAccountRouteImport } from './routes/api/public/account'
+import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
+import { Route as ApiPublicMyPairRouteImport } from './routes/api/public/my-pair'
+import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
+import { Route as ApiPublicPhotosRegenerateRouteImport } from './routes/api/public/photos.regenerate'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAccountRoute = ApiPublicAccountRouteImport.update({
+  id: '/api/public/account',
+  path: '/api/public/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMeRoute = ApiPublicMeRouteImport.update({
+  id: '/api/public/me',
+  path: '/api/public/me',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMyPairRoute = ApiPublicMyPairRouteImport.update({
+  id: '/api/public/my-pair',
+  path: '/api/public/my-pair',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
+  id: '/api/public/version',
+  path: '/api/public/version',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicPhotosRegenerateRoute =
+  ApiPublicPhotosRegenerateRouteImport.update({
+    id: '/api/public/photos/regenerate',
+    path: '/api/public/photos/regenerate',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/my-pair': typeof ApiPublicMyPairRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/photos/regenerate': typeof ApiPublicPhotosRegenerateRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/my-pair': typeof ApiPublicMyPairRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/photos/regenerate': typeof ApiPublicPhotosRegenerateRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/my-pair': typeof ApiPublicMyPairRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/photos/regenerate': typeof ApiPublicPhotosRegenerateRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/api/public/account'
+    | '/api/public/me'
+    | '/api/public/my-pair'
+    | '/api/public/version'
+    | '/api/public/photos/regenerate'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/api/public/account'
+    | '/api/public/me'
+    | '/api/public/my-pair'
+    | '/api/public/version'
+    | '/api/public/photos/regenerate'
+  id:
+    | '__root__'
+    | '/'
+    | '/api/public/account'
+    | '/api/public/me'
+    | '/api/public/my-pair'
+    | '/api/public/version'
+    | '/api/public/photos/regenerate'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ApiPublicAccountRoute: typeof ApiPublicAccountRoute
+  ApiPublicMeRoute: typeof ApiPublicMeRoute
+  ApiPublicMyPairRoute: typeof ApiPublicMyPairRoute
+  ApiPublicVersionRoute: typeof ApiPublicVersionRoute
+  ApiPublicPhotosRegenerateRoute: typeof ApiPublicPhotosRegenerateRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +118,51 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/account': {
+      id: '/api/public/account'
+      path: '/api/public/account'
+      fullPath: '/api/public/account'
+      preLoaderRoute: typeof ApiPublicAccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/me': {
+      id: '/api/public/me'
+      path: '/api/public/me'
+      fullPath: '/api/public/me'
+      preLoaderRoute: typeof ApiPublicMeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/my-pair': {
+      id: '/api/public/my-pair'
+      path: '/api/public/my-pair'
+      fullPath: '/api/public/my-pair'
+      preLoaderRoute: typeof ApiPublicMyPairRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/version': {
+      id: '/api/public/version'
+      path: '/api/public/version'
+      fullPath: '/api/public/version'
+      preLoaderRoute: typeof ApiPublicVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/photos/regenerate': {
+      id: '/api/public/photos/regenerate'
+      path: '/api/public/photos/regenerate'
+      fullPath: '/api/public/photos/regenerate'
+      preLoaderRoute: typeof ApiPublicPhotosRegenerateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ApiPublicAccountRoute: ApiPublicAccountRoute,
+  ApiPublicMeRoute: ApiPublicMeRoute,
+  ApiPublicMyPairRoute: ApiPublicMyPairRoute,
+  ApiPublicVersionRoute: ApiPublicVersionRoute,
+  ApiPublicPhotosRegenerateRoute: ApiPublicPhotosRegenerateRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

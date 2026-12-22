@@ -10,18 +10,22 @@ import { useFonts } from "expo-font";
 import { Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { colorScheme } from "nativewind";
-import { useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { LovableApiGate } from "../components/lovable-api-gate";
 import { LovablePreviewErrorReporter } from "../components/lovable-preview-error-reporter";
 import { isEmbeddedWeb, LovablePreviewSafeArea } from "../components/lovable-preview-safe-area";
 import { LovablePreviewTextSelection } from "../components/lovable-preview-text-selection";
 import { LovableSimulatorGuard } from "../components/lovable-simulator-guard";
 import { platformStackOptions } from "../components/native/stackOptions";
 import { OSBridge } from "../components/os/OSBridge";
+import { ProfileButton } from "../components/ProfileButton";
 import { ExpandHost } from "../components/ui/ExpandCard";
+import { clearAccount, loadAccount } from "../lib/account";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
+import { useSession } from "../lib/supabase-auth";
 import { navigationThemes, useAppColorScheme, useThemeColors } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
 
@@ -77,10 +81,21 @@ export default function RootLayout() {
     document.documentElement.classList.toggle("dark", scheme === "dark");
   }, [scheme]);
 
+  // Everything behind sign-in: the account is read when someone signs in and dropped when they sign out.
+  const { session, loading } = useSession();
+  const userId = session?.user.id ?? null;
+  useEffect(() => {
+    if (userId) void loadAccount(userId);
+    else clearAccount();
+  }, [userId]);
+
   // A few milliseconds on Android and web, while storage answers which screens have had their entrance.
   if (!entranceReady) return null;
   // If the font files fail to load the app still opens, in the system face.
   if (!fontsLoaded && !fontError) return null;
+  // The saved session is read before the first screen, so a signed-in person never sees the sign-in screen flash.
+  if (loading) return null;
+  const signedIn = userId !== null;
 
   return (
     // Native gesture components need this root, and Expo Router does not provide it.
@@ -95,6 +110,7 @@ export default function RootLayout() {
                 <OSBridge />
                 <StatusBar style="auto" />
                 <ExpandHost>
+                 <LovableApiGate>
                   <Stack
                     screenOptions={{
                       headerShown: false,
@@ -107,10 +123,22 @@ export default function RootLayout() {
                       contentStyle: { backgroundColor: colors.background },
                     }}
                   >
-                    <Stack.Screen name="(tabs)" />
-                    <Stack.Screen name="capital/[code]" options={{ headerShown: true, title: "Editions" }} />
-                    <Stack.Screen name="pair/[id]" options={{ headerShown: true, title: "Passport" }} />
+                    <Stack.Protected guard={!signedIn}>
+                      <Stack.Screen name="sign-in" />
+                    </Stack.Protected>
+                    <Stack.Protected guard={signedIn}>
+                      <Stack.Screen name="(tabs)" />
+                      <Stack.Screen
+                        name="capital/[code]"
+                        options={{ headerShown: true, title: "Editions", headerRight: () => <ProfileButton /> }}
+                      />
+                      <Stack.Screen
+                        name="pair/[id]"
+                        options={{ headerShown: true, title: "Passport", headerRight: () => <ProfileButton /> }}
+                      />
+                    </Stack.Protected>
                   </Stack>
+                 </LovableApiGate>
                 </ExpandHost>
                 <ToastHost />
               </ThemeProvider>

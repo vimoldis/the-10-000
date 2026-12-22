@@ -1,8 +1,12 @@
 import { Image } from "expo-image";
-import { Text, View } from "react-native";
+import { useState } from "react";
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
 
+import { useToast } from "@/components/ui/Toast";
+import { regenerate, useCanRegenerate, usePhotoOverride } from "@/lib/account";
 import { closeUpTitles, photosOf } from "@/lib/photos";
 import { decode } from "@/lib/shoe";
+import { useThemeColors } from "@/lib/theme";
 
 type Props = {
   /** A four-digit ID, or null while none is complete. */
@@ -11,12 +15,20 @@ type Props = {
   size?: "full" | "thumb";
   /** One of the passport's close-ups instead of the main photo. */
   closeUp?: "heel-tab" | "symbol" | "lace-tag";
+  /** Offers Regenerate under the photo. Only the owner's account ever sees it, and the server checks again. */
+  regenerable?: boolean;
 };
 
 /** The edition's photo at 4:3, or a quiet "Coming soon" plate for an edition that is not open yet. */
-export function ShoePhoto({ id, size = "full", closeUp }: Props) {
+export function ShoePhoto({ id, size = "full", closeUp, regenerable }: Props) {
   const shoe = id ? decode(id) : null;
   const photos = shoe ? photosOf(shoe.id) : undefined;
+  const kind = closeUp ?? "main";
+  const regenerated = usePhotoOverride(id ?? "", kind);
+  const owner = useCanRegenerate();
+  const colors = useThemeColors();
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
 
   if (!shoe || !photos) {
     return (
@@ -40,18 +52,44 @@ export function ShoePhoto({ id, size = "full", closeUp }: Props) {
     );
   }
 
-  const source = closeUp
+  const builtIn = closeUp
     ? photos.closeUps.find((c) => c.key === closeUp)!.source
     : size === "thumb"
       ? photos.thumb
       : photos.main;
+  // A photo the owner regenerated replaces the built-in one.
+  const source = regenerated ? { uri: regenerated } : builtIn;
+
+  const again = async () => {
+    setBusy(true);
+    const problem = await regenerate(shoe.id, kind);
+    setBusy(false);
+    toast.show({ message: problem ?? "New photo saved" });
+  };
   const label = closeUp
     ? `${closeUpTitles(shoe)[closeUp]}, close-up of ${shoe.name}`
     : `Photo of ${shoe.name}: ${shoe.pattern}, ${shoe.material}, ${shoe.baseLabel}`;
 
   return (
-    <View className="w-full overflow-hidden rounded-control border-hairline border-foreground/10 bg-secondary" style={{ aspectRatio: 4 / 3 }}>
-      <Image source={source} contentFit="cover" transition={150} accessibilityLabel={label} style={{ width: "100%", height: "100%" }} />
+    <View>
+      <View className="w-full overflow-hidden rounded-control border-hairline border-foreground/10 bg-secondary" style={{ aspectRatio: 4 / 3 }}>
+        <Image source={source} contentFit="cover" transition={150} accessibilityLabel={label} style={{ width: "100%", height: "100%" }} />
+      </View>
+      {regenerable && owner ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={busy ? "Making a new photo" : `Regenerate ${closeUp ? closeUpTitles(shoe)[closeUp] : "main photo"}`}
+          accessibilityState={{ busy, disabled: busy }}
+          disabled={busy}
+          onPress={again}
+          className="mt-stack min-h-[44px] flex-row items-center justify-center gap-stack self-start rounded-control bg-secondary px-inset active:bg-border"
+        >
+          {busy ? <ActivityIndicator size="small" color={colors.foreground} /> : null}
+          <Text className="font-archivo-md text-[15px] leading-[20px] text-foreground">
+            {busy ? "Making a new photo, about a minute…" : "Regenerate"}
+          </Text>
+        </Pressable>
+      ) : null}
     </View>
   );
 }

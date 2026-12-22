@@ -1,0 +1,233 @@
+{
+  "apiVersion": 1,
+  "unknownEnumValue": "__unknown__",
+  "operations": [
+    {
+      "name": "deleteAccount",
+      "method": "DELETE",
+      "path": "/api/public/account",
+      "file": "src/routes/api/public/account.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getMe",
+      "method": "GET",
+      "path": "/api/public/me",
+      "file": "src/routes/api/public/me.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "canRegenerate": {
+            "type": "boolean"
+          },
+          "myPair": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{4}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "photos": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "editionId": {
+                  "type": "string",
+                  "pattern": "^\\d{4}$"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "main",
+                    "heel-tab",
+                    "symbol",
+                    "lace-tag"
+                  ]
+                },
+                "url": {
+                  "type": "string"
+                },
+                "updatedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                }
+              },
+              "required": [
+                "editionId",
+                "kind",
+                "url",
+                "updatedAt"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "email",
+          "canRegenerate",
+          "myPair",
+          "photos"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "regeneratePhoto",
+      "method": "POST",
+      "path": "/api/public/photos/regenerate",
+      "file": "src/routes/api/public/photos.regenerate.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "editionId": {
+            "type": "string",
+            "pattern": "^\\d{4}$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "main",
+              "heel-tab",
+              "symbol",
+              "lace-tag"
+            ]
+          }
+        },
+        "required": [
+          "editionId",
+          "kind"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "editionId": {
+            "type": "string",
+            "pattern": "^\\d{4}$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "main",
+              "heel-tab",
+              "symbol",
+              "lace-tag"
+            ]
+          },
+          "url": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          }
+        },
+        "required": [
+          "editionId",
+          "kind",
+          "url",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "setMyPair",
+      "method": "PUT",
+      "path": "/api/public/my-pair",
+      "file": "src/routes/api/public/my-pair.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "pairId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{4}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "pairId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "myPair": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{4}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "myPair"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "sources": {
+    "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
+    "src/integrations/supabase/client.server.ts": "sha256:56ec7f9ac40ccdf96d8aba4f7fe33a586590ac63420b81e6cd5dc1e4777ee28e",
+    "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
+    "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
+    "src/lib/api-schemas/photos.ts": "sha256:1097ff55dfebb0a7d6dd9eea7d0961f9011e206cc6cdac5738fa8a1dc8953a23",
+    "src/lib/edition-prompts.ts": "sha256:60a4f5d1fbfd26b996c91597c50dc54df3cbe387c1bd80e40cd805a13d9ff3bc",
+    "src/lib/owner.server.ts": "sha256:48295d903421d4ad7f0ad0818ccafc389c704efbb5d3e1ed5055806ee72720f9",
+    "src/lib/owner.ts": "sha256:a1f455e70a78b4ac9fa50e0bf9d3a6534a7bf8aa5cda8332cb6405fe3b25a906",
+    "src/lib/photos.server.ts": "sha256:8fd72a776265106827ef673e8c4b03ac41f2a40a57a48d6185b3c41cb5562196",
+    "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
+    "src/routes/api/public/account.ts": "sha256:5f96d5240af3533a36b65dd10a6fcfec232aa39338bef9bf867fcc702275d986",
+    "src/routes/api/public/me.ts": "sha256:b65d5e9feab9e936e146c83d18953d66c5cde86ac3545e8fb21ff8dd8bcea54b",
+    "src/routes/api/public/my-pair.ts": "sha256:e06691767839565a60319d1fde5713ea5afe555d71406f1a008ebb1c2e5298f3",
+    "src/routes/api/public/photos.regenerate.ts": "sha256:e3628353fa1cd5148a2c505c0494f030f3b57a632771420d89eaff0c8326f7be",
+    "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
+  }
+}

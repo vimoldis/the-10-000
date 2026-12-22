@@ -1,5 +1,6 @@
 import { useRouter } from "expo-router";
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { ProfileButton } from "@/components/ProfileButton";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Chip } from "@/components/Chip";
@@ -21,11 +22,11 @@ export default function FindScreen() {
 
   const header = (
     <View>
-      <View className="flex-row items-baseline justify-between px-margin">
+      <View className="flex-row items-center justify-between px-margin">
         <Text accessibilityRole="header" className="font-archivo-black text-[34px] leading-[40px] text-foreground" style={{ letterSpacing: -1 }}>
           Find
         </Text>
-        <Text className="font-archivo-black text-[13px] leading-[18px] tracking-[1.5px] text-muted-foreground">THE 10,000</Text>
+        <ProfileButton />
       </View>
 
       <View className="mt-item px-margin">

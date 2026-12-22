@@ -61,9 +61,11 @@ export default function PassportScreen() {
 
   const pick = () => {
     const before = getMyPair();
-    setMyPair(shoe.id);
     success();
-    toast.show({ message: "Saved as My pair", action: { label: "Undo", onPress: () => setMyPair(before) } });
+    toast.show({ message: "Saved as My pair", action: { label: "Undo", onPress: () => void setMyPair(before) } });
+    void setMyPair(shoe.id).then((saved) => {
+      if (!saved) toast.show({ message: "My pair couldn't be saved to your account. Try again." });
+    });
   };
 
   const share = async () => {
@@ -96,7 +98,7 @@ export default function PassportScreen() {
         </Text>
 
         <View className="mt-item">
-          <ShoePhoto id={shoe.id} />
+          <ShoePhoto id={shoe.id} regenerable />
         </View>
 
         <View className="mt-inset flex-row items-center justify-between gap-inset">
@@ -114,7 +116,7 @@ export default function PassportScreen() {
         </Text>
         {photos.closeUps.map((closeUp) => (
           <View key={closeUp.key} className="mt-item">
-            <ShoePhoto id={shoe.id} closeUp={closeUp.key} />
+            <ShoePhoto id={shoe.id} closeUp={closeUp.key} regenerable />
             <Text className="mt-stack font-archivo-md text-[15px] leading-[20px] text-foreground">{titles[closeUp.key]}</Text>
           </View>
         ))}

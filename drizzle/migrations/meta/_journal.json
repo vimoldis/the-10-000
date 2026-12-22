@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797943201959,
+      "tag": "0000_accounts_my_pair_and_photo_overrides",
+      "breakpoints": true
+    }
+  ]
+}

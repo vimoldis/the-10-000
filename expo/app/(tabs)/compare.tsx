@@ -1,5 +1,6 @@
 import { useRouter } from "expo-router";
 import { Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { ProfileButton } from "@/components/ProfileButton";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Btn } from "@/components/Btn";
@@ -34,9 +35,11 @@ export default function CompareScreen() {
 
   const pick = (shoe: Shoe) => {
     const before = getMyPair();
-    setMyPair(shoe.id);
     success();
-    toast.show({ message: "Saved as My pair", action: { label: "Undo", onPress: () => setMyPair(before) } });
+    toast.show({ message: "Saved as My pair", action: { label: "Undo", onPress: () => void setMyPair(before) } });
+    void setMyPair(shoe.id).then((saved) => {
+      if (!saved) toast.show({ message: "My pair couldn't be saved to your account. Try again." });
+    });
     router.push(`/pair/${shoe.id}`);
   };
 
@@ -52,11 +55,11 @@ export default function CompareScreen() {
           paddingBottom: 32 + clearance,
         }}
       >
-        <View className="mb-inset flex-row items-baseline justify-between">
+        <View className="mb-inset flex-row items-center justify-between">
           <Text accessibilityRole="header" className="font-archivo-black text-[34px] leading-[40px] text-foreground" style={{ letterSpacing: -1 }}>
             Compare
           </Text>
-          <Text className="font-archivo-black text-[13px] leading-[18px] tracking-[1.5px] text-muted-foreground">THE 10,000</Text>
+          <ProfileButton />
         </View>
 
         <View className="flex-row gap-inset">
