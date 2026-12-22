@@ -143,7 +143,6 @@ function CapitalRow({ capital, onPress }: { capital: Capital; onPress: () => voi
       onPress={onPress}
       className="min-h-[76px] flex-row items-center gap-inset px-margin py-item active:bg-secondary"
     >
-      <View className="h-[10px] w-[10px] rounded-full border-hairline border-foreground/30" style={{ backgroundColor: capital.accent }} />
       <View className="flex-1">
         <View className="flex-row items-baseline gap-item">
           <Serif size="small" className="shrink">

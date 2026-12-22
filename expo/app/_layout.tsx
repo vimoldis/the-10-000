@@ -12,7 +12,7 @@ import { Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { colorScheme } from "nativewind";
 import { useEffect, useLayoutEffect } from "react";
-import { Platform } from "react-native";
+import { Platform, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { LovableApiGate } from "../components/lovable-api-gate";
@@ -22,6 +22,7 @@ import { LovablePreviewTextSelection } from "../components/lovable-preview-text-
 import { LovableSimulatorGuard } from "../components/lovable-simulator-guard";
 import { platformStackOptions } from "../components/native/stackOptions";
 import { OSBridge } from "../components/os/OSBridge";
+import { Logo } from "../components/Logo";
 import { ProfileButton } from "../components/ProfileButton";
 import { ExpandHost } from "../components/ui/ExpandCard";
 import { clearAccount, loadAccount } from "../lib/account";
@@ -58,6 +59,17 @@ function findHomeRoute(routeFiles: string[]): string | undefined {
   if (group?.includes(",")) return undefined;
   return routeFiles.some((file) => file.startsWith(`./${group}/_layout.`)) ? group : `${group}/index`;
 }
+
+// The logo sits in the centre of the header. Android's header gives the title the space between the back arrow
+// and the profile icon, so the logo is centred inside that space there; iOS and web centre the title themselves.
+const headerLogo = () =>
+  Platform.OS === "android" ? (
+    <View style={{ flex: 1, alignItems: "center", paddingRight: 4 }}>
+      <Logo />
+    </View>
+  ) : (
+    <Logo />
+  );
 
 export const unstable_settings = {
   get anchor() {
@@ -144,11 +156,11 @@ export default function RootLayout() {
                       <Stack.Screen name="(tabs)" />
                       <Stack.Screen
                         name="capital/[code]"
-                        options={{ headerShown: true, title: "Capital", headerRight: () => <ProfileButton /> }}
+                        options={{ headerShown: true, title: "Capital", headerTitle: headerLogo, headerTitleAlign: "center", headerRight: () => <ProfileButton /> }}
                       />
                       <Stack.Screen
                         name="pair/[id]"
-                        options={{ headerShown: true, title: "Passport", headerRight: () => <ProfileButton /> }}
+                        options={{ headerShown: true, title: "Passport", headerTitle: headerLogo, headerTitleAlign: "center", headerRight: () => <ProfileButton /> }}
                       />
                     </Stack.Protected>
                   </Stack>

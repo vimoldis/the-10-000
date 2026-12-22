@@ -2,6 +2,7 @@ import { usePathname, useRouter } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 
 import { useTabBarClearance } from "@/components/floating-tab-bar";
+import { Logo } from "@/components/Logo";
 import { ProfileButton } from "@/components/ProfileButton";
 import { useWide } from "@/lib/layout";
 import { TABS } from "@/lib/tabs";
@@ -14,7 +15,7 @@ export function useBottomClearance(): number {
 }
 
 /**
- * The thin bar across the top: "The 10,000" on the left, the profile icon on the right.
+ * The thin bar across the top: the "10k.Nikes" logo in the centre, the profile icon on the right.
  * On a wide window Find and My pair sit beside the profile icon; on a phone they are the tabs at the bottom.
  */
 export function TopNav({ className }: { className?: string }) {
@@ -23,19 +24,11 @@ export function TopNav({ className }: { className?: string }) {
   const path = usePathname();
 
   return (
-    <View className={cn("min-h-[44px] flex-row items-center justify-between", className)}>
-      <Pressable
-        accessibilityRole="link"
-        accessibilityLabel="The 10,000: all editions"
-        onPress={() => router.navigate("/")}
-        className="min-h-[44px] justify-center active:opacity-60"
-      >
-        <Text className="font-archivo-md text-[13px] uppercase leading-[18px] text-foreground" style={{ letterSpacing: 2.2 }}>
-          The 10,000
-        </Text>
-      </Pressable>
+    <View className={cn("min-h-[44px] flex-row items-center", className)}>
+      <View className="flex-1" />
+      <Logo />
 
-      <View className="flex-row items-center gap-inset">
+      <View className="flex-1 flex-row items-center justify-end gap-inset">
         {wide
           ? TABS.filter((tab) => tab.href !== "/").map((tab) => {
               const here = path === tab.href;
