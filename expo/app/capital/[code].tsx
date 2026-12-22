@@ -11,7 +11,7 @@ import { Label, LocalName, MarkedLabel, Serif } from "@/components/Type";
 import { useFilters } from "@/lib/filters";
 import { readable, useWide } from "@/lib/layout";
 import { editionsWithPhoto, useAvailable } from "@/lib/photos";
-import { capitalByCode, chosenEdition, closestEdition, decode, LOCAL_NAME_NOTE, regionOf } from "@/lib/shoe";
+import { capitalByCode, chosenEdition, closestEdition, decode, type EditionFilter, type FilterGroup, leadsToPhoto, limitsChoices, LOCAL_NAME_NOTE, regionOf } from "@/lib/shoe";
 
 /**
  * A capital's edition chooser: one large photo that follows the pattern, material and colour placement chosen below it.
@@ -38,7 +38,13 @@ export default function CapitalScreen() {
 
   // The chosen combination names the edition: its name, story and icons. The photo is its own, or the closest one.
   const shoe = decode(chosenEdition(capital.code, filters))!;
-  const shown = closestEdition(shoe.id, editionsWithPhoto(capital.code));
+  const withPhoto = editionsWithPhoto(capital.code);
+  const shown = closestEdition(shoe.id, withPhoto);
+  // Seoul has many photos: there a choice that would lead to none is dimmed instead of showing the closest one.
+  const canChoose = limitsChoices(capital.code)
+    ? <G extends FilterGroup>(group: G, value: EditionFilter[G][number]) =>
+        leadsToPhoto(capital.code, filters, group, value, withPhoto)
+    : undefined;
   const exact = shown === shoe.id;
 
   const note = (text: string) => (
@@ -112,7 +118,7 @@ export default function CapitalScreen() {
           <View className="flex-1">
             {heading}
             <View className="-mx-margin mt-group">
-              <EditionFilters startOpen wrap />
+              <EditionFilters startOpen wrap canChoose={canChoose} />
             </View>
             <View className="mt-group">{detail}</View>
             <View className="mt-group">{about}</View>
@@ -136,7 +142,7 @@ export default function CapitalScreen() {
       </View>
       <View className="mt-stack px-margin">{heading}</View>
       <View className="mt-inset">
-        <EditionFilters startOpen />
+        <EditionFilters startOpen canChoose={canChoose} />
       </View>
       <View className="mt-group px-margin">
         {detail}

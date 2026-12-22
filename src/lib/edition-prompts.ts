@@ -84,6 +84,34 @@ export function isPatternEdition(id: string): boolean {
   return Object.hasOwn(SEOUL_PATTERNS, id);
 }
 
+// Seoul's Topography in every material and colour placement: the owner's own words (22 Dec 2026) for the base.
+// Each is #3127 with only the base material and the colour placement changed, and has a main photo only.
+// "details" (colour on details): overlays and Swoosh in jade; otherwise (colour on body) they stay white.
+const SEOUL_MATERIALS: Record<string, { base: string; details: boolean }> = {
+  "3120": { base: "smooth white leather with a slight sheen", details: true },
+  "3121": { base: "smooth jade green (#4FA38A) leather", details: false },
+  "3122": { base: "soft matte off-white suede with a visible nap", details: true },
+  "3123": { base: "soft matte jade green (#4FA38A) suede", details: false },
+  "3124": { base: "off-white canvas with a visible weave", details: true },
+  "3125": { base: "jade green (#4FA38A) canvas with a visible weave", details: false },
+  "3126": { base: "white breathable mesh with fine holes", details: true },
+  "3128": { base: "silver-grey reflective material with a subtle glossy sheen", details: true },
+  "3129": { base: "jade-tinted reflective material with a subtle glossy sheen", details: false },
+};
+
+/** The Seoul Topography editions other than #3127, in material and colour-placement order. */
+export const SEOUL_MATERIAL_IDS: readonly string[] = Object.keys(SEOUL_MATERIALS).sort();
+
+/** Whether this is one of the Seoul material editions, which are #3127 with another base and a main photo only. */
+export function isMaterialEdition(id: string): boolean {
+  return Object.hasOwn(SEOUL_MATERIALS, id);
+}
+
+/** Whether this edition is #3127 with one thing changed: it is made from #3127's photo and has a main photo only. */
+export function isSeoulVariant(id: string): boolean {
+  return isPatternEdition(id) || isMaterialEdition(id);
+}
+
 // The owner's own hero editions, by capital code.
 const OWN_HEROES: Record<string, string> = { "31": "3127", "29": "2913", "00": "0040", "70": "7085", "82": "8268" };
 
@@ -190,7 +218,7 @@ export function isOwnHero(id: string): boolean {
 }
 
 export function canRegenerateEdition(id: string): boolean {
-  return editionOf(id) !== null || isPatternEdition(id);
+  return editionOf(id) !== null || isSeoulVariant(id);
 }
 
 /** The photo request for one image of one edition, or null for an ID that is not a capital's hero edition. */
@@ -205,6 +233,21 @@ export function editionPrompt(id: string, kind: PhotoKind): string | null {
       pattern
         ? `Change only the jade green pattern printed on the white leather overlays (toe cap, eyestay and heel counter): in place of the topographic contour lines, the overlays carry ${pattern}.`
         : `Change only the white leather overlays (toe cap, eyestay and heel counter): remove the jade topographic contour lines completely, so the overlays are plain white leather ${PLAIN}.`,
+      `Sharp focus, high detail, 4:3. ${NEGATIVE}`,
+    ].join(" ");
+  }
+  const variant = SEOUL_MATERIALS[id];
+  if (variant) {
+    if (kind !== "main") return null;
+    return [
+      "Edit the reference photo of this Nike Air Force 1 Low and keep everything in it exactly as it is:",
+      "the same shoe, the same side angle, framing and scale, the same light, the heel tab embroidered with '서울', the embroidered magpie on the lateral heel side, the metal lace tag engraved 'SEOUL',",
+      "the same topographic contour-line pattern printed on the overlays (toe cap, eyestay and heel counter),",
+      `the ${GROUND}.`,
+      `Change only the base material and the colour placement. The base panels (toe box, side panels and collar) are ${variant.base}, with that material's texture clearly visible.`,
+      variant.details
+        ? "The overlays (toe cap, eyestay and heel counter) and the Swoosh are jade green (#4FA38A) leather, and the topographic contour lines printed on the overlays are fine white lines."
+        : "The overlays (toe cap, eyestay and heel counter) and the Swoosh stay white leather, with the same jade green (#4FA38A) topographic contour lines on the overlays.",
       `Sharp focus, high detail, 4:3. ${NEGATIVE}`,
     ].join(" ");
   }

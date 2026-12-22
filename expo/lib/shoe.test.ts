@@ -4,10 +4,10 @@ import { closeUpPrompts, photoPrompt, tongueLabel } from "./photo-prompt";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
-import { editionPrompt, SEOUL_PATTERN_IDS, heroIdOf as serverHeroIdOf } from "../../src/lib/edition-prompts";
+import { editionPrompt, SEOUL_MATERIAL_IDS, SEOUL_PATTERN_IDS, heroIdOf as serverHeroIdOf } from "../../src/lib/edition-prompts";
 import { HERO_CAPITALS } from "../../src/lib/hero-capitals";
 import { choose, clearFilters, getFilters, setFilters } from "./filters";
-import { patternFamily, RELEASED, CAPITALS, cleanId, closeUpTitles, decode, chosenEdition, closestEdition, findCapitals, heroIdOf, LOCAL_NAME_NOTE, randomId, REGIONS, withCapital, WORLD_PARTS } from "./shoe";
+import { leadsToPhoto, limitsChoices, materialFamily, patternFamily, RELEASED, CAPITALS, cleanId, closeUpTitles, decode, chosenEdition, closestEdition, findCapitals, heroIdOf, LOCAL_NAME_NOTE, randomId, REGIONS, withCapital, WORLD_PARTS } from "./shoe";
 
 describe("ID rule ABCD", () => {
   test("AB = capital, C = pattern, D = colourway", () => {
@@ -304,6 +304,49 @@ describe("Seoul in every pattern", () => {
     expect(editionPrompt("3147", "main")).toContain("thin jade square grid lines");
     expect(editionPrompt("3177", "main")).toContain("tiny jade vertical bars of different heights, like a city skyline");
     expect(editionPrompt("3147", "heel-tab")).toBeNull();
-    expect(editionPrompt("3126", "main")).toBeNull();
+  });
+});
+
+describe("Seoul's Topography in every material and colour placement", () => {
+  const seoul = [...SEOUL_PATTERN_IDS, ...SEOUL_MATERIAL_IDS, "3127"];
+  const none = { patterns: [], materials: [], bases: [] } as const;
+
+  test("nine new editions beside #3127, photographed from the owner's words, main photo only", () => {
+    expect(SEOUL_MATERIAL_IDS).toEqual(["3120", "3121", "3122", "3123", "3124", "3125", "3126", "3128", "3129"]);
+    expect([...SEOUL_MATERIAL_IDS, "3127"].sort()).toEqual([...materialFamily("3122")!]);
+    expect(materialFamily("3147")).toBeNull();
+    const suede = editionPrompt("3122", "main")!;
+    expect(suede).toContain("soft matte off-white suede with a visible nap");
+    expect(suede).toContain("the overlays (toe cap, eyestay and heel counter) and the Swoosh are jade green (#4FA38A)".replace("the overlays", "The overlays"));
+    const reflective = editionPrompt("3129", "main")!;
+    expect(reflective).toContain("jade-tinted reflective material with a subtle glossy sheen");
+    expect(reflective).toContain("the Swoosh stay white leather");
+    for (const id of SEOUL_MATERIAL_IDS) {
+      expect(editionPrompt(id, "main")).toContain("'서울'");
+      expect(editionPrompt(id, "main")).toContain("topographic contour-line pattern");
+      expect(editionPrompt(id, "heel-tab")).toBeNull();
+      expect(decode(id)!.pattern).toBe("Topography");
+      expect(decode(id)!.name).toBe("Seoul Magpie");
+    }
+    expect(decode("3122")!.story).toContain("soft as suede");
+    expect(decode("3120")!.baseLabel).toBe("Colour on details");
+  });
+
+  test("with Topography, every material and colour placement can be chosen", () => {
+    expect(limitsChoices("31")).toBe(true);
+    expect(limitsChoices("29")).toBe(false);
+    for (let material = 0; material < 5; material++) expect(leadsToPhoto("31", none, "materials", material, seoul)).toBe(true);
+    expect(leadsToPhoto("31", { ...none, materials: [1] }, "bases", "white", seoul)).toBe(true);
+    expect(leadsToPhoto("31", { ...none, patterns: [2], materials: [4] }, "bases", "accent", seoul)).toBe(true);
+  });
+
+  test("a choice that leads to no photo cannot be made: other patterns in other materials", () => {
+    // Grid exists in mesh with the colour on the body only.
+    expect(leadsToPhoto("31", none, "patterns", 4, seoul)).toBe(true);
+    expect(leadsToPhoto("31", { ...none, patterns: [4] }, "materials", 1, seoul)).toBe(false);
+    expect(leadsToPhoto("31", { ...none, patterns: [4] }, "bases", "white", seoul)).toBe(false);
+    expect(leadsToPhoto("31", { ...none, patterns: [4] }, "materials", 3, seoul)).toBe(true);
+    expect(leadsToPhoto("31", { ...none, materials: [1] }, "patterns", 4, seoul)).toBe(false);
+    expect(leadsToPhoto("31", { ...none, materials: [1] }, "patterns", 2, seoul)).toBe(true);
   });
 });

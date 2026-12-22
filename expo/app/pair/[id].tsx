@@ -15,7 +15,7 @@ import { readable, useWide } from "@/lib/layout";
 import { getMyPair, setMyPair, useMyPair } from "@/lib/pairs";
 import { isSignedIn } from "@/lib/account";
 import { CLOSE_UPS, closeUpTitles, isAvailable, useAvailable } from "@/lib/photos";
-import { decode, heroIdOf, patternFamily } from "@/lib/shoe";
+import { decode, heroIdOf, materialFamily, patternFamily } from "@/lib/shoe";
 import { useToastClearance } from "@/lib/toast-clearance";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
@@ -32,9 +32,9 @@ export default function PassportScreen() {
   const raw = String(params.id ?? "");
   const asked = decode(raw);
   const myPair = useMyPair();
-  // One shoe in every pattern shares a passport: the capital's hero edition carries the close-ups,
-  // and the pattern chosen in the edition chooser decides the main photo, the icon, the pattern name and the story.
-  const family = asked ? patternFamily(asked.id) : null;
+  // One shoe in every pattern, material and colour placement shares a passport: the capital's hero edition carries
+  // the close-ups, and the edition chosen in the chooser decides the main photo, the icons, the names and the story.
+  const family = asked ? (patternFamily(asked.id) ?? materialFamily(asked.id)) : null;
   const heroId = asked && family ? heroIdOf(asked.capital.code) : (asked?.id ?? "");
   const open = useAvailable().includes(heroId);
   const wanted = asked?.id ?? "";
