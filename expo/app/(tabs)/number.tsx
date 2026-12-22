@@ -5,11 +5,12 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Btn } from "@/components/Btn";
 import { useTabBarClearance } from "@/components/floating-tab-bar";
-import { ShoeArt } from "@/components/ShoeArt";
+import { ShoePhoto } from "@/components/ShoePhoto";
 import { tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { setComparePair, setCurrentId, useCurrentId, useMyPair } from "@/lib/pairs";
-import { cleanId, decode, randomId } from "@/lib/shoe";
+import { AVAILABLE, isAvailable, randomAvailable } from "@/lib/photos";
+import { cleanId, decode } from "@/lib/shoe";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 
@@ -20,8 +21,10 @@ export default function NumberScreen() {
   const router = useRouter();
   const id = useCurrentId();
   const myPairId = useMyPair();
-  const shoe = decode(id);
-  const myPair = myPairId ? decode(myPairId) : null;
+  const decoded = decode(id);
+  // Only open editions are shown; a hidden one keeps its number and says "Coming soon".
+  const shoe = decoded && isAvailable(decoded.id) ? decoded : null;
+  const myPair = myPairId && isAvailable(myPairId) ? decode(myPairId) : null;
 
   const type = (text: string) => {
     const next = cleanId(text);
@@ -32,7 +35,7 @@ export default function NumberScreen() {
   const random = () => {
     tick();
     Keyboard.dismiss();
-    setCurrentId(randomId([id]));
+    setCurrentId(randomAvailable([id]) ?? AVAILABLE[0] ?? id);
   };
 
   return (
@@ -86,7 +89,7 @@ export default function NumberScreen() {
               onPress={() => router.push(`/pair/${shoe.id}`)}
               className="active:opacity-80"
             >
-              <ShoeArt shoe={shoe} />
+              <ShoePhoto id={shoe.id} />
               <View className="mt-stack flex-row items-baseline justify-between gap-inset">
                 <Text className="flex-1 font-archivo-bold text-[22px] leading-[28px] text-foreground">{shoe.name}</Text>
                 <Text className="font-archivo-bold text-[17px] leading-[28px] text-muted-foreground">
@@ -98,12 +101,13 @@ export default function NumberScreen() {
               </Text>
             </Pressable>
           ) : (
-            <View className="justify-end" style={{ aspectRatio: 400 / 210 }}>
-              <Text className="font-archivo-bold text-[22px] leading-[28px] text-foreground">
-                Four digits make a pair.
+            <View>
+              <ShoePhoto id={id.length === 4 ? id : null} />
+              <Text className="mt-stack font-archivo-bold text-[22px] leading-[28px] text-foreground">
+                {id.length === 4 ? "This pair is coming soon." : "Four digits make a pair."}
               </Text>
               <Text className="mt-inline font-archivo text-[17px] leading-[22px] text-muted-foreground">
-                Keep typing, or let Random pick one of the 10,000.
+                {id.length === 4 ? "Random shows a pair that is already here." : "Keep typing, or press Random."}
               </Text>
             </View>
           )}
@@ -125,7 +129,7 @@ export default function NumberScreen() {
             title="Compare two pairs"
             detail={shoe ? `#${shoe.id} against another` : "Side by side"}
             onPress={() => {
-              if (shoe) setComparePair([shoe.id, randomId([shoe.id])]);
+              if (shoe) setComparePair([shoe.id, ...[randomAvailable([shoe.id])].filter((v): v is string => v !== null)]);
               router.navigate("/compare");
             }}
           />

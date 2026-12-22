@@ -4,9 +4,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Btn } from "@/components/Btn";
 import { EditionFilters } from "@/components/EditionFilters";
-import { ShoeArt } from "@/components/ShoeArt";
+import { ShoePhoto } from "@/components/ShoePhoto";
 import { useFilters } from "@/lib/filters";
 import { useColumns } from "@/lib/layout";
+import { isAvailable } from "@/lib/photos";
 import { capitalByCode, decode, editionsOf, LOCAL_NAME_NOTE, regionOf } from "@/lib/shoe";
 
 export default function CapitalScreen() {
@@ -26,7 +27,10 @@ export default function CapitalScreen() {
     );
   }
 
-  const ids = editionsOf(capital.code, filters);
+  const all = editionsOf(capital.code, filters);
+  // Open editions lead; the rest follow as "Coming soon".
+  const ids = [...all.filter(isAvailable), ...all.filter((id) => !isAvailable(id))];
+  const open = all.filter(isAvailable).length;
 
   const header = (
     <View className="pb-inset">
@@ -66,6 +70,7 @@ export default function CapitalScreen() {
 
       <Text className="mt-group px-margin font-archivo text-[13px] leading-[18px] text-muted-foreground">
         {ids.length === 100 ? "All 100 editions" : `${ids.length} of 100 editions`}
+        {open ? ` · ${open} here now` : " · all coming soon"}
       </Text>
     </View>
   );
@@ -83,6 +88,19 @@ export default function CapitalScreen() {
       contentContainerStyle={{ paddingTop: 12, paddingBottom: Math.max(insets.bottom, 12) + 20, rowGap: 20 }}
       renderItem={({ item }) => {
         const shoe = decode(item)!;
+        if (!isAvailable(item)) {
+          return (
+            <View accessibilityLabel={`Pair ${item}, coming soon`} style={{ width }}>
+              <ShoePhoto id={item} size="thumb" />
+              <Text
+                className="mt-stack font-archivo-black text-[17px] leading-[22px] text-muted-foreground"
+                style={{ fontVariant: ["tabular-nums"] }}
+              >
+                #{item}
+              </Text>
+            </View>
+          );
+        }
         return (
           <Pressable
             accessibilityRole="button"
@@ -91,7 +109,7 @@ export default function CapitalScreen() {
             className="active:opacity-70"
             style={{ width }}
           >
-            <ShoeArt shoe={shoe} />
+            <ShoePhoto id={shoe.id} size="thumb" />
             <Text
               className="mt-stack font-archivo-black text-[17px] leading-[22px] text-foreground"
               style={{ fontVariant: ["tabular-nums"] }}

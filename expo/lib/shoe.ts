@@ -60,6 +60,18 @@ export type Shoe = {
   story: string;
 };
 
+/** The editions the owner has released so far; every other ID is hidden behind "Coming soon". */
+export const RELEASED: readonly string[] = ["3127", "2913", "0040", "7085", "8268"];
+
+/** What each of the passport's three close-ups shows. */
+export function closeUpTitles(shoe: Shoe): Record<"heel-tab" | "symbol" | "lace-tag", string> {
+  return {
+    "heel-tab": `Heel tab · ${shoe.capital.localName}`,
+    symbol: `${shoe.capital.symbol} embroidery`,
+    "lace-tag": `Lace tag · #${shoe.id}`,
+  };
+}
+
 /** Keeps only digits, at most four: what people type or paste becomes an ID in progress. */
 export function cleanId(input: string): string {
   return input.replace(/\D/g, "").slice(0, 4);

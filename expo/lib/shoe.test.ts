@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { closeUpPrompts, photoPrompt, tongueLabel } from "./photo-prompt";
-import { CAPITALS, cleanId, decode, editionsOf, findCapitals, LOCAL_NAME_NOTE, randomId, REGIONS, withCapital } from "./shoe";
+import { RELEASED, CAPITALS, cleanId, decode, editionsOf, findCapitals, LOCAL_NAME_NOTE, randomId, REGIONS, withCapital } from "./shoe";
 
 describe("ID rule ABCD", () => {
   test("AB = capital, C = pattern, D = colourway", () => {
@@ -118,5 +118,12 @@ describe("photo prompt", () => {
   test("three close-ups: heel tab, symbol, lace tag", () => {
     expect(closeUpPrompts(decode("2900")!).map((c) => c.key)).toEqual(["heel-tab", "symbol", "lace-tag"]);
     expect(closeUpPrompts(decode("2900")!)[0].prompt).toContain("'Київ'");
+  });
+});
+
+describe("released editions", () => {
+  test("only the owner's five are released", () => {
+    expect([...RELEASED].sort()).toEqual(["0040", "2913", "3127", "7085", "8268"]);
+    expect(RELEASED.map((id) => decode(id)!.capital.name)).toEqual(["Seoul", "Kyiv", "Stockholm", "Nairobi", "Mexico City"]);
   });
 });

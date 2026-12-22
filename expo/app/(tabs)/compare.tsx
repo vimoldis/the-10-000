@@ -4,12 +4,13 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Btn } from "@/components/Btn";
 import { useTabBarClearance } from "@/components/floating-tab-bar";
-import { ShoeArt } from "@/components/ShoeArt";
+import { ShoePhoto } from "@/components/ShoePhoto";
 import { useToast } from "@/components/ui/Toast";
 import { success, tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { getMyPair, setComparePair, setCurrentId, setMyPair, useComparePair, useMyPair } from "@/lib/pairs";
-import { decode, randomId, type Shoe } from "@/lib/shoe";
+import { AVAILABLE, isAvailable, randomAvailable } from "@/lib/photos";
+import { decode, type Shoe } from "@/lib/shoe";
 
 export default function CompareScreen() {
   const insets = useSafeAreaInsets();
@@ -18,12 +19,16 @@ export default function CompareScreen() {
   const toast = useToast();
   const myPair = useMyPair();
   const pair = useComparePair();
-  const shoes = pair.map((id) => decode(id)!) as [Shoe, Shoe];
+  const shoes = pair.filter(isAvailable).map((id) => decode(id)!);
+  // Two columns always: the second waits as "Coming soon" while only one edition is open.
+  const columns: (Shoe | null)[] = [shoes[0] ?? null, shoes[1] ?? null];
+  const canShuffle = AVAILABLE.length > 2;
 
   const randomPair = () => {
     tick();
-    const a = randomId(pair);
-    setComparePair([a, randomId([...pair, a])]);
+    const a = randomAvailable(pair) ?? randomAvailable() ?? AVAILABLE[0];
+    const b = randomAvailable([...pair, a]) ?? randomAvailable([a]);
+    setComparePair(b ? [a, b] : [a]);
   };
 
   const pick = (shoe: Shoe) => {
@@ -53,46 +58,64 @@ export default function CompareScreen() {
           </Text>
           <Text className="font-archivo-black text-[13px] leading-[18px] tracking-[1.5px] text-muted-foreground">THE 10,000</Text>
         </View>
-        <View className="flex-row gap-inset">
-          {shoes.map((shoe) => (
-            <View key={shoe.id} className="flex-1">
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Open the passport of pair ${shoe.id}`}
-                onPress={() => router.push(`/pair/${shoe.id}`)}
-                className="active:opacity-80"
-              >
-                <Text
-                  className="font-archivo-black text-[34px] leading-[40px] text-foreground"
-                  style={{ letterSpacing: -1, fontVariant: ["tabular-nums"] }}
-                >
-                  #{shoe.id}
-                </Text>
-                <ShoeArt shoe={shoe} className="mt-stack" />
-                <Text className="mt-item font-archivo-bold text-[17px] leading-[22px] text-foreground">
-                  {shoe.capital.localName}
-                </Text>
-                <Text className="font-archivo text-[13px] leading-[18px] text-muted-foreground">
-                  {shoe.capital.name}, {shoe.capital.country}
-                </Text>
-                <Text className="mt-inline font-archivo-bold text-[15px] leading-[20px] text-foreground">{shoe.name}</Text>
-                <Text className="mt-stack font-archivo text-[13px] leading-[18px] text-muted-foreground">{shoe.story}</Text>
-              </Pressable>
 
-              <View className="mt-inset gap-item">
-                <Fact label="Pattern" value={shoe.pattern} />
-                <Fact label="Material" value={shoe.material} />
-                <Fact label="Base" value={shoe.baseLabel} />
-                <Fact label="Symbol" value={shoe.capital.symbol} />
+        <View className="flex-row gap-inset">
+          {columns.map((shoe, i) =>
+            shoe ? (
+              <View key={shoe.id} className="flex-1">
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Open the passport of pair ${shoe.id}`}
+                  onPress={() => router.push(`/pair/${shoe.id}`)}
+                  className="active:opacity-80"
+                >
+                  <Text
+                    className="font-archivo-black text-[34px] leading-[40px] text-foreground"
+                    style={{ letterSpacing: -1, fontVariant: ["tabular-nums"] }}
+                  >
+                    #{shoe.id}
+                  </Text>
+                  <View className="mt-stack">
+                    <ShoePhoto id={shoe.id} size="thumb" />
+                  </View>
+                  <Text className="mt-item font-archivo-bold text-[17px] leading-[22px] text-foreground">
+                    {shoe.capital.localName}
+                  </Text>
+                  <Text className="font-archivo text-[13px] leading-[18px] text-muted-foreground">
+                    {shoe.capital.name}, {shoe.capital.country}
+                  </Text>
+                  <Text className="mt-inline font-archivo-bold text-[15px] leading-[20px] text-foreground">{shoe.name}</Text>
+                  <Text className="mt-stack font-archivo text-[13px] leading-[18px] text-muted-foreground">{shoe.story}</Text>
+                </Pressable>
+
+                <View className="mt-inset gap-item">
+                  <Fact label="Pattern" value={shoe.pattern} />
+                  <Fact label="Material" value={shoe.material} />
+                  <Fact label="Base" value={shoe.baseLabel} />
+                  <Fact label="Symbol" value={shoe.capital.symbol} />
+                </View>
               </View>
-            </View>
-          ))}
+            ) : (
+              <View key={`soon-${i}`} className="flex-1">
+                <Text className="font-archivo-black text-[34px] leading-[40px] text-muted-foreground">#····</Text>
+                <View className="mt-stack">
+                  <ShoePhoto id={null} />
+                </View>
+                <Text className="mt-item font-archivo-bold text-[17px] leading-[22px] text-foreground">Coming soon</Text>
+                <Text className="mt-inline font-archivo text-[13px] leading-[18px] text-muted-foreground">
+                  The next pair to compare arrives with the next editions.
+                </Text>
+              </View>
+            ),
+          )}
         </View>
 
-        {/* The two pick buttons share one row, so they line up whatever the stories' lengths. */}
+        {/* The pick buttons share one row, so they line up whatever the stories' lengths. */}
         <View className="mt-group flex-row gap-inset">
-          {shoes.map((shoe) =>
-            myPair === shoe.id ? (
+          {columns.map((shoe, i) =>
+            !shoe ? (
+              <View key={`soon-${i}`} className="flex-1" />
+            ) : myPair === shoe.id ? (
               <View key={shoe.id} className="min-h-[52px] flex-1 items-center justify-center">
                 <Text className="font-archivo-bold text-[17px] leading-[22px] text-foreground">My pair</Text>
               </View>
@@ -108,7 +131,12 @@ export default function CompareScreen() {
             ),
           )}
         </View>
-        <Btn label="Random pair" variant="ink" onPress={randomPair} className="mt-item" />
+        <Btn label="Random pair" variant="ink" disabled={!canShuffle} onPress={randomPair} className="mt-item" />
+        {canShuffle ? null : (
+          <Text className="mt-stack text-center font-archivo text-[13px] leading-[18px] text-muted-foreground">
+            More pairs to shuffle are coming soon.
+          </Text>
+        )}
       </ScrollView>
     </View>
   );

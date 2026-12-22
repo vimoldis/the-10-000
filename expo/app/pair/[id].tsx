@@ -6,11 +6,12 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Btn } from "@/components/Btn";
 import { PassportFields } from "@/components/Passport";
-import { ShoeArt } from "@/components/ShoeArt";
+import { ShoePhoto } from "@/components/ShoePhoto";
 import { useToast } from "@/components/ui/Toast";
 import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { getMyPair, setCurrentId, setMyPair, useMyPair } from "@/lib/pairs";
+import { closeUpTitles, photosOf } from "@/lib/photos";
 import { cleanId, decode } from "@/lib/shoe";
 import { useToastClearance } from "@/lib/toast-clearance";
 import { symbolProps } from "@/lib/symbols";
@@ -27,6 +28,7 @@ export default function PassportScreen() {
   const raw = String(params.id ?? "");
   const shoe = decode(raw);
   const myPair = useMyPair();
+  const photos = shoe ? photosOf(shoe.id) : undefined;
 
   if (!shoe) {
     return (
@@ -40,6 +42,20 @@ export default function PassportScreen() {
     );
   }
 
+  if (!photos) {
+    return (
+      <View className="flex-1 justify-center bg-background px-margin">
+        <ShoePhoto id={shoe.id} />
+        <Text className="mt-inset font-archivo-black text-[34px] leading-[40px] text-foreground">#{shoe.id}</Text>
+        <Text className="mt-stack font-archivo text-[17px] leading-[22px] text-muted-foreground">
+          This pair is coming soon.
+        </Text>
+        <Btn label="See the pairs that are here" variant="ink" className="mt-group" onPress={() => router.replace("/number")} />
+      </View>
+    );
+  }
+
+  const titles = closeUpTitles(shoe);
   const isMine = myPair === shoe.id;
 
   const pick = () => {
@@ -78,7 +94,9 @@ export default function PassportScreen() {
           </Text>
         </View>
 
-        <ShoeArt shoe={shoe} className="mt-stack" />
+        <View className="mt-stack">
+          <ShoePhoto id={shoe.id} />
+        </View>
 
         <Text className="mt-inset font-archivo-bold text-[22px] leading-[28px] text-foreground">{shoe.name}</Text>
         <Text className="mt-stack font-archivo text-[17px] leading-[24px] text-foreground">{shoe.story}</Text>
@@ -86,6 +104,16 @@ export default function PassportScreen() {
         <View className="mt-group">
           <PassportFields shoe={shoe} />
         </View>
+
+        <Text accessibilityRole="header" className="mt-group font-archivo-bold text-[22px] leading-[28px] text-foreground">
+          Details
+        </Text>
+        {photos.closeUps.map((closeUp) => (
+          <View key={closeUp.key} className="mt-item">
+            <ShoePhoto id={shoe.id} closeUp={closeUp.key} />
+            <Text className="mt-stack font-archivo-md text-[15px] leading-[20px] text-foreground">{titles[closeUp.key]}</Text>
+          </View>
+        ))}
 
         <Pressable
           accessibilityRole="button"
