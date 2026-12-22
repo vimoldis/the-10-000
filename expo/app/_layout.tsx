@@ -23,7 +23,7 @@ import { LovableSimulatorGuard } from "../components/lovable-simulator-guard";
 import { platformStackOptions } from "../components/native/stackOptions";
 import { OSBridge } from "../components/os/OSBridge";
 import { Logo } from "../components/Logo";
-import { ProfileButton } from "../components/ProfileButton";
+import { HeaderActions } from "../components/HeaderActions";
 import { ExpandHost } from "../components/ui/ExpandCard";
 import { clearAccount, loadAccount } from "../lib/account";
 import { loadPhotos } from "../lib/photos";
@@ -156,11 +156,11 @@ export default function RootLayout() {
                       <Stack.Screen name="(tabs)" />
                       <Stack.Screen
                         name="capital/[code]"
-                        options={{ headerShown: true, title: "Capital", headerTitle: headerLogo, headerTitleAlign: "center", headerRight: () => <ProfileButton /> }}
+                        options={{ headerShown: true, title: "Capital", headerTitle: headerLogo, headerTitleAlign: "center", headerRight: () => <HeaderActions /> }}
                       />
                       <Stack.Screen
                         name="pair/[id]"
-                        options={{ headerShown: true, title: "Passport", headerTitle: headerLogo, headerTitleAlign: "center", headerRight: () => <ProfileButton /> }}
+                        options={{ headerShown: true, title: "Passport", headerTitle: headerLogo, headerTitleAlign: "center", headerRight: () => <HeaderActions /> }}
                       />
                     </Stack.Protected>
                   </Stack>

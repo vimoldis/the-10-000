@@ -3,7 +3,7 @@ import { Pressable, Text, View } from "react-native";
 
 import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { Logo } from "@/components/Logo";
-import { ProfileButton } from "@/components/ProfileButton";
+import { HeaderActions } from "@/components/HeaderActions";
 import { useWide } from "@/lib/layout";
 import { TABS } from "@/lib/tabs";
 import { cn } from "@/lib/utils";
@@ -15,7 +15,7 @@ export function useBottomClearance(): number {
 }
 
 /**
- * The thin bar across the top: the "10k.Nikes" logo in the centre, the profile icon on the right.
+ * The thin bar across the top: the "10k.Nikes" logo in the centre, search, save and profile icons on the right.
  * On a wide window Find and My pair sit beside the profile icon; on a phone they are the tabs at the bottom.
  */
 export function TopNav({ className }: { className?: string }) {
@@ -50,7 +50,7 @@ export function TopNav({ className }: { className?: string }) {
               );
             })
           : null}
-        <ProfileButton />
+        <HeaderActions />
       </View>
     </View>
   );
