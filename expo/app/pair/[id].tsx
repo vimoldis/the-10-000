@@ -15,7 +15,7 @@ import { readable, useWide } from "@/lib/layout";
 import { getMyPair, setMyPair, useMyPair } from "@/lib/pairs";
 import { isSignedIn } from "@/lib/account";
 import { CLOSE_UPS, closeUpTitles, hasPhoto, isAvailable, useAvailable } from "@/lib/photos";
-import { decode } from "@/lib/shoe";
+import { decode, heroIdOf } from "@/lib/shoe";
 import { useToastClearance } from "@/lib/toast-clearance";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
@@ -32,7 +32,7 @@ export default function PassportScreen() {
   const raw = String(params.id ?? "");
   const asked = decode(raw);
   const myPair = useMyPair();
-  // Re-renders as photos arrive from storage. A passport is one edition's own: its main photo and its own close-ups.
+  // Re-renders as photos arrive from storage. A passport shows one edition's main photo.
   useAvailable();
   const shoe = asked;
   const open = shoe ? isAvailable(shoe.id) : false;
@@ -117,13 +117,18 @@ export default function PassportScreen() {
     </View>
   );
 
-  // The close-ups always belong to this edition. One that has none of its own has no Details section at all.
-  const closeUps = CLOSE_UPS.filter((key) => hasPhoto(shoe.id, key)).map((key) => (
-    <View key={key} className={wide ? "flex-1" : "mt-inset"}>
-      <ShoePhoto id={shoe.id} closeUp={key} regenerable />
-      <Label className="mt-stack">{titles[key]}</Label>
-    </View>
-  ));
+  // An edition with close-ups of its own shows them; otherwise the capital's hero edition's stand in, since the heel
+  // tab, embroidery and lace tag are the same in every pattern.
+  const heroId = heroIdOf(shoe.capital.code);
+  const closeUps = CLOSE_UPS.map((key) => (hasPhoto(shoe.id, key) ? shoe.id : heroId))
+    .map((id, i) => ({ id, key: CLOSE_UPS[i]! }))
+    .filter(({ id, key }) => hasPhoto(id, key))
+    .map(({ id, key }) => (
+      <View key={key} className={wide ? "flex-1" : "mt-inset"}>
+        <ShoePhoto id={id} closeUp={key} regenerable />
+        <Label className="mt-stack">{titles[key]}</Label>
+      </View>
+    ));
 
   const mine = (
     <View accessibilityLabel="This is my pair" className="min-h-[52px] flex-row items-center justify-center gap-stack">

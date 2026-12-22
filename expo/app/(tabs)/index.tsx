@@ -1,7 +1,7 @@
-import { useRouter } from "expo-router";
+import { Link, useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
-import { Linking, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import Animated, { Easing, FadeIn, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -26,6 +26,9 @@ let lastId: string | null = null;
 const MOST_DOTS = 10;
 
 /** Home: one edition per slide, hung like an artwork. Arrows, dots, a sideways swipe and the arrow keys change it. */
+// What the web's <a> needs to open in a new tab; a phone ignores it and opens the browser or Instagram.
+const newTab: object = { hrefAttrs: { target: "_blank", rel: "noopener noreferrer" } };
+
 export default function EditionsScreen() {
   const insets = useSafeAreaInsets();
   const clearance = useBottomClearance();
@@ -78,16 +81,18 @@ export default function EditionsScreen() {
   }
 
   const open = () => router.push(`/pair/${shoe.id}`);
-  // The credit at the bottom: her Instagram, opened in a new tab (the browser or the Instagram app on a phone).
+  // The credit at the bottom: a plain link to her Instagram. On the web it is an <a> the browser opens in a new tab.
   const credit = (
-    <Btn
-      label="@vimoldis"
-      labelClassName="normal-case"
-      accessibilityRole="link"
-      accessibilityLabel="@vimoldis on Instagram"
-      onPress={() => void Linking.openURL("https://www.instagram.com/vimoldis/")}
-      className="min-h-[44px]"
-    />
+    <Link href="https://www.instagram.com/vimoldis/" target="_blank" rel="noopener noreferrer" asChild>
+      <Btn
+        label="@vimoldis"
+        labelClassName="normal-case"
+        accessibilityRole="link"
+        accessibilityLabel="@vimoldis on Instagram"
+        className="min-h-[44px]"
+        {...newTab}
+      />
+    </Link>
   );
 
   const photo = (
