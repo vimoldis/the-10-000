@@ -27,4 +27,4 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
-<!-- LOVABLE:END -->
+- Shoe photos are bundled files in `expo/assets/editions`, registered in `expo/lib/photos.ts` and shown only through `expo/components/ShoePhoto.tsx`; an edition without an entry there renders "Coming soon". Why: a fixed photo set with no runtime generation and no sign-in.
