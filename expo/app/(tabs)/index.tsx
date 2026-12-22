@@ -1,8 +1,7 @@
-import * as Linking from "expo-linking";
 import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
-import { Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { Linking, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import Animated, { Easing, FadeIn, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -12,14 +11,12 @@ import { MaterialIcon, PatternIcon } from "@/components/EditionIcons";
 import { ShoePhoto } from "@/components/ShoePhoto";
 import { TopNav, useBottomClearance } from "@/components/TopNav";
 import { Label, LocalName, MarkedLabel, Rule } from "@/components/Type";
-import { useToast } from "@/components/ui/Toast";
 import { useArrowKeys } from "@/lib/arrow-keys";
 import { tick } from "@/lib/haptics";
 import { useWide } from "@/lib/layout";
 import { useReduceMotion } from "@/lib/motion";
 import { closeUpTitles, useAvailable } from "@/lib/photos";
 import { decode, type Shoe } from "@/lib/shoe";
-import { SHARE_LABEL, shareLink } from "@/lib/share-link";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 
@@ -35,7 +32,6 @@ export default function EditionsScreen() {
   const wide = useWide();
   const { width } = useWindowDimensions();
   const router = useRouter();
-  const toast = useToast();
   const available = useAvailable();
   const shoes = useMemo(() => available.map((id) => decode(id)!), [available]);
   // The slide is remembered by its edition, so it stays put when more editions arrive from storage.
@@ -82,10 +78,17 @@ export default function EditionsScreen() {
   }
 
   const open = () => router.push(`/pair/${shoe.id}`);
-  const share = async () => {
-    const said = await shareLink(Linking.createURL(`/pair/${shoe.id}`), `${shoe.name}, from The 10,000`);
-    if (said) toast.show({ message: said });
-  };
+  // The credit at the bottom: her Instagram, opened in a new tab (the browser or the Instagram app on a phone).
+  const credit = (
+    <Btn
+      label="@vimoldis"
+      labelClassName="normal-case"
+      accessibilityRole="link"
+      accessibilityLabel="@vimoldis on Instagram"
+      onPress={() => void Linking.openURL("https://www.instagram.com/vimoldis/")}
+      className="min-h-[44px]"
+    />
+  );
 
   const photo = (
     <GestureDetector gesture={swipe}>
@@ -183,8 +186,8 @@ export default function EditionsScreen() {
         <View className="w-full max-w-[1440px] flex-row items-center justify-between self-center">
           <View className="w-[30%]">{controls}</View>
           <View className="flex-row items-center gap-inset">
-            <Label>Share on</Label>
-            <Btn label={SHARE_LABEL} onPress={share} className="min-h-[44px]" />
+            <Label>Designed by</Label>
+            {credit}
           </View>
         </View>
       </ScrollView>
@@ -224,8 +227,8 @@ export default function EditionsScreen() {
 
         <Rule className="mt-group" />
         <View className="mt-stack flex-row items-center justify-between">
-          <Label>Share on</Label>
-          <Btn label={SHARE_LABEL} onPress={share} className="min-h-[44px]" />
+          <Label>Designed by</Label>
+          {credit}
         </View>
       </Animated.View>
     </ScrollView>

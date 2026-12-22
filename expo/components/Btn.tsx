@@ -7,6 +7,8 @@ type BtnProps = Omit<PressableProps, "children"> & {
   /** solid: the one primary action on a screen, in ivory. line: every other action, a thin outline. */
   variant?: "solid" | "line";
   className?: string;
+  /** Extra classes for the label, e.g. to keep a handle in lower case. */
+  labelClassName?: string;
 };
 
 const shell = {
@@ -19,7 +21,7 @@ const label = {
   line: "text-foreground",
 };
 
-export function Btn({ label: text, variant = "line", className, disabled, ...props }: BtnProps) {
+export function Btn({ label: text, variant = "line", className, labelClassName, disabled, ...props }: BtnProps) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -33,7 +35,7 @@ export function Btn({ label: text, variant = "line", className, disabled, ...pro
       {...props}
     >
       <Text
-        className={cn("text-center font-archivo-md text-[13px] uppercase leading-[18px]", label[variant])}
+        className={cn("text-center font-archivo-md text-[13px] uppercase leading-[18px]", label[variant], labelClassName)}
         style={{ letterSpacing: 1.4 }}
       >
         {text}
