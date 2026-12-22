@@ -1,141 +1,290 @@
+import * as Linking from "expo-linking";
 import { useRouter } from "expo-router";
-import { FlatList, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
-import { ProfileButton } from "@/components/ProfileButton";
+import { SymbolView } from "expo-symbols";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
+import Animated, { Easing, FadeIn, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Chip } from "@/components/Chip";
-import { EditionFilters } from "@/components/EditionFilters";
-import { useTabBarClearance } from "@/components/floating-tab-bar";
-import { Input } from "@/components/ui/Input";
-import { setFilters, toggle, useFilters } from "@/lib/filters";
-import { readable } from "@/lib/layout";
-import { type Capital, findCapitals, REGIONS } from "@/lib/shoe";
+import { Btn } from "@/components/Btn";
+import { MaterialIcon, PatternIcon } from "@/components/EditionIcons";
+import { ShoePhoto } from "@/components/ShoePhoto";
+import { TopNav, useBottomClearance } from "@/components/TopNav";
+import { Label, LocalName, MarkedLabel, Rule } from "@/components/Type";
+import { useToast } from "@/components/ui/Toast";
+import { useArrowKeys } from "@/lib/arrow-keys";
+import { tick } from "@/lib/haptics";
+import { useWide } from "@/lib/layout";
+import { useReduceMotion } from "@/lib/motion";
+import { AVAILABLE, closeUpTitles } from "@/lib/photos";
+import { decode, type Shoe } from "@/lib/shoe";
+import { SHARE_LABEL, shareLink } from "@/lib/share-link";
+import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 
-export default function FindScreen() {
+// The slide stays where it was left while the person looks at another place.
+let lastIndex = 0;
+
+/** Home: one edition per slide, hung like an artwork. Arrows, dots, a sideways swipe and the arrow keys change it. */
+export default function EditionsScreen() {
   const insets = useSafeAreaInsets();
-  const clearance = useTabBarClearance();
-  const colors = useThemeColors();
+  const clearance = useBottomClearance();
+  const wide = useWide();
+  const { width } = useWindowDimensions();
   const router = useRouter();
-  const filters = useFilters();
-  const results = findCapitals(filters.query, filters.region);
+  const toast = useToast();
+  const shoes = useMemo(() => AVAILABLE.map((id) => decode(id)!), []);
+  const [index, setIndex] = useState(() => Math.min(lastIndex, Math.max(0, shoes.length - 1)));
+  const shoe = shoes[index];
 
-  const header = (
-    <View>
-      <View className="flex-row items-center justify-between px-margin">
-        <Text accessibilityRole="header" className="font-archivo-black text-[34px] leading-[40px] text-foreground" style={{ letterSpacing: -1 }}>
-          Find
+  const go = (to: number) => {
+    if (shoes.length < 2) return;
+    const next = (to + shoes.length) % shoes.length;
+    lastIndex = next;
+    tick();
+    setIndex(next);
+  };
+  useArrowKeys(
+    () => go(index - 1),
+    () => go(index + 1),
+  );
+  // A sideways swipe on the photo; an up-and-down drag stays the page's own scroll.
+  const swipe = usePanGesture({
+    runOnJS: true,
+    activeOffsetX: [-20, 20],
+    failOffsetY: [-14, 14],
+    onDeactivate: (event) => {
+      if (event.canceled) return;
+      if (event.translationX < -40) go(index + 1);
+      else if (event.translationX > 40) go(index - 1);
+    },
+  });
+
+  if (!shoe) {
+    return (
+      <View className="flex-1 bg-background px-margin" style={{ paddingTop: insets.top + 12 }}>
+        <TopNav />
+        <Text className="mt-group font-serif text-foreground" style={{ fontSize: 44, lineHeight: 50 }}>
+          The first editions are coming soon.
         </Text>
-        <ProfileButton />
       </View>
+    );
+  }
 
-      <View className="mt-item px-margin">
-        <Input
-          value={filters.query}
-          onChangeText={(query) => setFilters({ query })}
-          placeholder="Country or capital"
-          placeholderTextColor={colors.mutedForeground}
-          accessibilityLabel="Search by country or capital"
-          autoCorrect={false}
-          autoCapitalize="words"
-          returnKeyType="search"
-          clearButtonMode="while-editing"
-          className="min-h-[52px] font-archivo text-[17px]"
-        />
-      </View>
+  const open = () => router.push(`/pair/${shoe.id}`);
+  const share = async () => {
+    const said = await shareLink(Linking.createURL(`/pair/${shoe.id}`), `${shoe.name}, from The 10,000`);
+    if (said) toast.show({ message: said });
+  };
 
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-        className="mt-item"
-        contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}
+  const photo = (
+    <GestureDetector gesture={swipe}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${shoe.name}: view detail`}
+        onPress={open}
+        className="w-full overflow-hidden rounded-card bg-card"
+        style={{ aspectRatio: 4 / 3 }}
       >
-        {REGIONS.map((region, i) => (
-          <Chip
-            key={region}
-            label={region}
-            selected={filters.region === i}
-            onPress={() => setFilters({ region: toggle(filters.region, i) })}
-          />
+        {shoes.map((s, i) => (
+          <SlidePhoto key={s.id} id={s.id} active={i === index} />
         ))}
-      </ScrollView>
+      </Pressable>
+    </GestureDetector>
+  );
 
-      <View className="mt-inset">
-        <EditionFilters />
+  const controls = (
+    <View className="flex-row items-center justify-between">
+      <View accessibilityRole="tablist" className="flex-row items-center">
+        {shoes.map((s, i) => (
+          <Pressable
+            key={s.id}
+            accessibilityRole="tab"
+            accessibilityLabel={s.name}
+            accessibilityState={{ selected: i === index }}
+            onPress={() => go(i)}
+            className="min-h-[44px] min-w-[28px] items-center justify-center active:opacity-60"
+          >
+            <View className={i === index ? "h-[8px] w-[8px] rounded-full bg-accent" : "h-[6px] w-[6px] rounded-full bg-foreground/30"} />
+          </Pressable>
+        ))}
       </View>
-
-      <Text className="mt-group px-margin pb-stack font-archivo text-[13px] leading-[18px] text-muted-foreground">
-        {results.length === 1 ? "1 capital" : `${results.length} capitals`}
-      </Text>
+      <View className="flex-row items-center gap-stack">
+        <Arrow name="arrow.left" label="Previous edition" onPress={() => go(index - 1)} />
+        <Arrow name="arrow.right" label="Next edition" onPress={() => go(index + 1)} />
+      </View>
     </View>
   );
 
-  return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"} className="bg-background">
-      <FlatList
-        data={results}
-        keyExtractor={(capital) => capital.code}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
-        contentInsetAdjustmentBehavior="automatic"
-        ListHeaderComponent={header}
-        ListEmptyComponent={
-          <View className="px-margin pt-inset">
-            <Text className="font-archivo-bold text-[17px] leading-[22px] text-foreground">No capital matches.</Text>
-            <Text className="mt-inline font-archivo text-[15px] leading-[20px] text-muted-foreground">
-              Try a country or a capital, or clear the search and region.
-            </Text>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => setFilters({ query: "", region: null })}
-              className="mt-inset min-h-[52px] items-center justify-center rounded-control bg-secondary active:bg-border"
-            >
-              <Text className="font-archivo-bold text-[17px] leading-[22px] text-foreground">Show all capitals</Text>
-            </Pressable>
+  const thumbs = (shoe: Shoe) =>
+    (["heel-tab", "symbol"] as const).map((key) => (
+      <Pressable
+        key={key}
+        accessibilityRole="button"
+        accessibilityLabel={`${closeUpTitles(shoe)[key]}: view detail`}
+        onPress={open}
+        className={wide ? "w-full active:opacity-80" : "flex-1 active:opacity-80"}
+      >
+        <ShoePhoto id={shoe.id} closeUp={key} />
+      </Pressable>
+    ));
+
+  if (wide) {
+    const titleSize = Math.round(Math.min(96, Math.max(56, width * 0.055)));
+    return (
+      <ScrollView
+        className="flex-1 bg-background"
+        contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 48, paddingTop: insets.top + 16, paddingBottom: Math.max(insets.bottom, 12) + 20 }}
+      >
+        <TopNav />
+        <View className="w-full max-w-[1440px] flex-1 flex-row items-center gap-pause self-center py-group">
+          {/* NativeWind classes go on plain Views; the animated wrappers only carry the dissolve. */}
+          <Animated.View key={shoe.id} entering={FadeIn.duration(600)} style={{ width: "30%" }}>
+            <MarkedLabel>{shoe.capital.country}</MarkedLabel>
+            <Title size={titleSize}>{shoe.name}</Title>
+            <Text className="mt-group max-w-[360px] font-archivo text-[15px] leading-[24px] text-muted-foreground">{shoe.story}</Text>
+            <Facts shoe={shoe} />
+          </Animated.View>
+          <View className="flex-1">{photo}</View>
+          <Animated.View key={`details-${shoe.id}`} entering={FadeIn.duration(600)} style={{ width: 180 }}>
+            <View className="gap-item">
+              {thumbs(shoe)}
+              <Text className="mt-stack font-archivo text-[14px] leading-[20px] text-muted-foreground">Observe the details</Text>
+              <Btn label="View detail" variant="solid" onPress={open} />
+            </View>
+          </Animated.View>
+        </View>
+        <View className="w-full max-w-[1440px] flex-row items-center justify-between self-center">
+          <View className="w-[30%]">{controls}</View>
+          <View className="flex-row items-center gap-inset">
+            <Label>Share on</Label>
+            <Btn label={SHARE_LABEL} onPress={share} className="min-h-[44px]" />
           </View>
-        }
-        ItemSeparatorComponent={Separator}
-        renderItem={({ item }) => <CapitalRow capital={item} onPress={() => router.push(`/capital/${item.code}`)} />}
-        contentContainerStyle={{
-          ...readable,
-          paddingTop: Platform.OS === "ios" ? 12 : insets.top + 12,
-          paddingBottom: 32 + clearance,
-        }}
-      />
-    </KeyboardAvoidingView>
+        </View>
+      </ScrollView>
+    );
+  }
+
+  return (
+    <ScrollView
+      className="flex-1 bg-background"
+      contentInsetAdjustmentBehavior="automatic"
+      contentContainerStyle={{
+        paddingHorizontal: 20,
+        paddingTop: Platform.OS === "ios" ? 4 : insets.top + 4,
+        paddingBottom: 32 + clearance,
+      }}
+    >
+      <TopNav />
+      <Animated.View key={shoe.id} entering={FadeIn.duration(600)}>
+        {/* Room for a two-line name on every slide, so the photo below does not jump between them. */}
+        <View className="justify-end" style={{ minHeight: 164 }}>
+          <MarkedLabel>{shoe.capital.country}</MarkedLabel>
+          <Title size={52}>{shoe.name}</Title>
+        </View>
+      </Animated.View>
+
+      <View className="mt-inset">{photo}</View>
+      <View className="mt-stack">{controls}</View>
+
+      <Animated.View key={`story-${shoe.id}`} entering={FadeIn.duration(600)}>
+        <Text className="mt-item font-archivo text-[16px] leading-[25px] text-muted-foreground">{shoe.story}</Text>
+        <Facts shoe={shoe} />
+
+        <Rule className="mt-group" />
+        <Label className="mt-group">Observe the details</Label>
+        <View className="mt-item flex-row gap-item">{thumbs(shoe)}</View>
+        <Btn label="View detail" variant="solid" onPress={open} className="mt-inset" />
+
+        <Rule className="mt-group" />
+        <View className="mt-stack flex-row items-center justify-between">
+          <Label>Share on</Label>
+          <Btn label={SHARE_LABEL} onPress={share} className="min-h-[44px]" />
+        </View>
+      </Animated.View>
+    </ScrollView>
   );
 }
 
-function Separator() {
-  return <View className="ml-[84px] mr-margin h-hairline bg-border" />;
+/** The edition's name, very large, in the thin serif. */
+function Title({ size, children }: { size: number; children: string }) {
+  return (
+    <Text
+      accessibilityRole="header"
+      className="mt-item font-serif text-foreground"
+      style={{ fontSize: size, lineHeight: Math.round(size * 1.08), letterSpacing: -size * 0.015 }}
+    >
+      {children}
+    </Text>
+  );
 }
 
-function CapitalRow({ capital, onPress }: { capital: Capital; onPress: () => void }) {
-  const local = capital.localName === capital.name ? "" : capital.localName;
+/** One slide's photo. It dissolves in while easing back from a slight zoom; the one leaving dissolves out. */
+function SlidePhoto({ id, active }: { id: string; active: boolean }) {
+  const reduce = useReduceMotion();
+  const shown = useSharedValue(active ? 1 : 0);
+  useEffect(() => {
+    shown.value = withTiming(active ? 1 : 0, { duration: 700, easing: Easing.out(Easing.cubic) });
+  }, [active, shown]);
+  const style = useAnimatedStyle(() => ({
+    opacity: shown.value,
+    transform: [{ scale: reduce ? 1 : 1.07 - 0.07 * shown.value }],
+  }));
+  return (
+    <Animated.View
+      pointerEvents="none"
+      accessibilityElementsHidden={!active}
+      importantForAccessibility={active ? "auto" : "no-hide-descendants"}
+      style={[StyleSheet.absoluteFill, style]}
+    >
+      <ShoePhoto id={id} bare />
+    </Animated.View>
+  );
+}
+
+function Arrow({ name, label, onPress }: { name: "arrow.left" | "arrow.right"; label: string; onPress: () => void }) {
+  const colors = useThemeColors();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${capital.name}, ${capital.country}. Symbol: ${capital.symbol}`}
+      accessibilityLabel={label}
       onPress={onPress}
-      className="min-h-[72px] flex-row items-center gap-inset px-margin py-item active:bg-secondary"
+      className="h-[44px] w-[44px] items-center justify-center rounded-full border-hairline border-foreground/40 active:bg-secondary"
     >
-      <View
-        className="h-[48px] w-[48px] rounded-control border-hairline border-foreground/10"
-        style={{ backgroundColor: capital.accent }}
-      />
-      <View className="flex-1">
-        <View className="flex-row items-baseline gap-stack">
-          <Text className="shrink font-archivo-bold text-[17px] leading-[22px] text-foreground">{capital.name}</Text>
-          {local ? (
-            <Text numberOfLines={1} className="shrink font-archivo-md text-[15px] leading-[22px] text-muted-foreground">
-              {local}
-            </Text>
-          ) : null}
-        </View>
-        <Text className="font-archivo text-[15px] leading-[20px] text-muted-foreground">{capital.country}</Text>
-        <Text className="font-archivo text-[13px] leading-[18px] text-muted-foreground">{capital.symbol}</Text>
-      </View>
+      <SymbolView {...symbolProps(name)} size={18} tintColor={colors.foreground} />
     </Pressable>
+  );
+}
+
+/** Pattern and Material with their marks, and the capital's own name. */
+function Facts({ shoe }: { shoe: Shoe }) {
+  return (
+    <View className="mt-group flex-row gap-inset">
+      <Fact label="Pattern" icon={<PatternIcon index={shoe.patternIndex} size={20} />}>
+        {shoe.pattern}
+      </Fact>
+      <Fact label="Material" icon={<MaterialIcon index={shoe.materialIndex} size={20} />}>
+        {shoe.material}
+      </Fact>
+      <View className="flex-1">
+        <Label>Local name</Label>
+        <LocalName size={18} className="mt-stack">
+          {shoe.capital.localName}
+        </LocalName>
+      </View>
+    </View>
+  );
+}
+
+function Fact({ label, icon, children }: { label: string; icon: ReactNode; children: string }) {
+  return (
+    <View className="flex-1">
+      <Label>{label}</Label>
+      <View className="mt-stack flex-row items-center gap-stack">
+        {icon}
+        <Text className="flex-1 font-archivo text-[15px] leading-[22px] text-foreground">{children}</Text>
+      </View>
+    </View>
   );
 }

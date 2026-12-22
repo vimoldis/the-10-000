@@ -8,16 +8,25 @@ import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 
 import { Chip } from "./Chip";
+import { Label } from "./Type";
 
-function ChipRow({ label, children }: { label: string; children: ReactNode }) {
+function ChipRow({ label, wrap, children }: { label: string; wrap?: boolean; children: ReactNode }) {
+  if (wrap) {
+    return (
+      <View className="mt-inset px-margin">
+        <Label>{label}</Label>
+        <View className="mt-stack flex-row flex-wrap gap-stack">{children}</View>
+      </View>
+    );
+  }
   return (
-    <View className="mt-item">
-      <Text className="px-margin font-archivo text-[13px] leading-[18px] text-muted-foreground">{label}</Text>
+    <View className="mt-inset">
+      <Label className="px-margin">{label}</Label>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
-        className="mt-inline"
+        className="mt-stack"
         contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}
       >
         {children}
@@ -27,7 +36,7 @@ function ChipRow({ label, children }: { label: string; children: ReactNode }) {
 }
 
 /** Pattern, material and base: the filters that decide which of a capital's 100 editions are shown. Full bleed. */
-export function EditionFilters({ startOpen = false }: { startOpen?: boolean }) {
+export function EditionFilters({ startOpen = false, wrap }: { startOpen?: boolean; /** Chips wrap in a narrow column instead of scrolling sideways. */ wrap?: boolean }) {
   const filters = useFilters();
   const colors = useThemeColors();
   const chosen = [
@@ -48,8 +57,8 @@ export function EditionFilters({ startOpen = false }: { startOpen?: boolean }) {
           className="min-h-[44px] flex-1 flex-row items-center gap-stack active:opacity-60"
         >
           <View className="flex-1">
-            <Text className="font-archivo-bold text-[17px] leading-[22px] text-foreground">Edition filters</Text>
-            <Text className="font-archivo text-[15px] leading-[20px] text-muted-foreground">
+            <Label className="text-foreground">Edition filters</Label>
+            <Text className="mt-inline font-archivo text-[14px] leading-[20px] text-muted-foreground">
               {chosen.length ? chosen.join(", ") : "Any pattern, material and base"}
             </Text>
           </View>
@@ -61,14 +70,14 @@ export function EditionFilters({ startOpen = false }: { startOpen?: boolean }) {
             onPress={() => setFilters({ pattern: null, material: null, base: null })}
             className="ml-item min-h-[44px] min-w-[44px] items-center justify-center active:opacity-60"
           >
-            <Text className="font-archivo-bold text-[15px] leading-[20px] text-foreground">Clear</Text>
+            <Label className="text-foreground">Clear</Label>
           </Pressable>
         ) : null}
       </View>
 
       {open ? (
         <View>
-          <ChipRow label="Pattern">
+          <ChipRow wrap={wrap} label="Pattern">
             {PATTERNS.map((pattern, i) => (
               <Chip
                 key={pattern}
@@ -78,7 +87,7 @@ export function EditionFilters({ startOpen = false }: { startOpen?: boolean }) {
               />
             ))}
           </ChipRow>
-          <ChipRow label="Material">
+          <ChipRow wrap={wrap} label="Material">
             {MATERIALS.map((material, i) => (
               <Chip
                 key={material}
@@ -88,7 +97,7 @@ export function EditionFilters({ startOpen = false }: { startOpen?: boolean }) {
               />
             ))}
           </ChipRow>
-          <ChipRow label="Base">
+          <ChipRow wrap={wrap} label="Base">
             {BASES.map((base) => (
               <Chip
                 key={base.value}

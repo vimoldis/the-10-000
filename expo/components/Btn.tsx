@@ -4,37 +4,40 @@ import { cn } from "@/lib/utils";
 
 type BtnProps = Omit<PressableProps, "children"> & {
   label: string;
-  /** lime: the one chosen or primary thing on a screen. ink: a firm action. quiet: everything else. */
-  variant?: "lime" | "ink" | "quiet";
+  /** solid: the one primary action on a screen, in ivory. line: every other action, a thin outline. */
+  variant?: "solid" | "line";
   className?: string;
 };
 
 const shell = {
-  lime: "bg-[#CDE05F] active:bg-[#BDD04C] dark:bg-[#CDE05F] dark:active:bg-[#BDD04C]",
-  ink: "bg-foreground active:opacity-80",
-  quiet: "bg-secondary active:bg-border",
+  solid: "bg-foreground active:opacity-80",
+  line: "border-hairline border-foreground/50 active:bg-secondary",
 };
 
 const label = {
-  lime: "text-[#1A1714] dark:text-[#1A1714]",
-  ink: "text-background",
-  quiet: "text-foreground",
+  solid: "text-background",
+  line: "text-foreground",
 };
 
-export function Btn({ label: text, variant = "quiet", className, disabled, ...props }: BtnProps) {
+export function Btn({ label: text, variant = "line", className, disabled, ...props }: BtnProps) {
   return (
     <Pressable
       accessibilityRole="button"
       disabled={disabled}
       className={cn(
-        "min-h-[52px] items-center justify-center rounded-control px-4 py-3",
+        "min-h-[52px] items-center justify-center rounded-full px-[20px] py-[12px]",
         shell[variant],
         disabled && "opacity-40",
         className,
       )}
       {...props}
     >
-      <Text className={cn("text-center font-archivo-bold text-[17px] leading-[22px]", label[variant])}>{text}</Text>
+      <Text
+        className={cn("text-center font-archivo-md text-[13px] uppercase leading-[18px]", label[variant])}
+        style={{ letterSpacing: 1.4 }}
+      >
+        {text}
+      </Text>
     </Pressable>
   );
 }

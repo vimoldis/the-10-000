@@ -7,6 +7,7 @@ import { regenerate, useCanRegenerate, usePhotoOverride } from "@/lib/account";
 import { closeUpTitles, photosOf } from "@/lib/photos";
 import { decode } from "@/lib/shoe";
 import { useThemeColors } from "@/lib/theme";
+import { cn } from "@/lib/utils";
 
 type Props = {
   /** A four-digit ID, or null while none is complete. */
@@ -17,10 +18,12 @@ type Props = {
   closeUp?: "heel-tab" | "symbol" | "lace-tag";
   /** Offers Regenerate under the photo. Only the owner's account ever sees it, and the server checks again. */
   regenerable?: boolean;
+  /** No frame of its own: for a photo that sits inside a frame the caller draws. */
+  bare?: boolean;
 };
 
-/** The edition's photo at 4:3, or a quiet "Coming soon" plate for an edition that is not open yet. */
-export function ShoePhoto({ id, size = "full", closeUp, regenerable }: Props) {
+/** The edition's ivory photo at 4:3, framed like an artwork on the black page (soft corners, no shadow), or a quiet "Coming soon" plate for an edition that is not open yet. */
+export function ShoePhoto({ id, size = "full", closeUp, regenerable, bare }: Props) {
   const shoe = id ? decode(id) : null;
   const photos = shoe ? photosOf(shoe.id) : undefined;
   const kind = closeUp ?? "main";
@@ -33,7 +36,7 @@ export function ShoePhoto({ id, size = "full", closeUp, regenerable }: Props) {
   if (!shoe || !photos) {
     return (
       <View
-        className="w-full items-center justify-center rounded-control bg-secondary"
+        className={cn("w-full items-center justify-center border-hairline border-foreground/15 bg-card", size === "thumb" ? "rounded-control" : "rounded-card")}
         style={{ aspectRatio: 4 / 3 }}
         accessibilityLabel={shoe ? `${shoe.capital.name}, ${shoe.pattern}, ${shoe.material}: coming soon` : undefined}
       >
@@ -41,9 +44,10 @@ export function ShoePhoto({ id, size = "full", closeUp, regenerable }: Props) {
           <Text
             className={
               size === "thumb"
-                ? "font-archivo-md text-[13px] leading-[18px] text-muted-foreground"
-                : "font-archivo-md text-[17px] leading-[22px] text-muted-foreground"
+                ? "font-archivo-md text-[11px] uppercase leading-[16px] text-muted-foreground"
+                : "font-archivo-md text-[12px] uppercase leading-[16px] text-muted-foreground"
             }
+            style={{ letterSpacing: 1.6 }}
           >
             Coming soon
           </Text>
@@ -72,7 +76,10 @@ export function ShoePhoto({ id, size = "full", closeUp, regenerable }: Props) {
 
   return (
     <View>
-      <View className="w-full overflow-hidden rounded-control border-hairline border-foreground/10 bg-secondary" style={{ aspectRatio: 4 / 3 }}>
+      <View
+        className={cn("w-full overflow-hidden bg-card", !bare && (size === "thumb" || closeUp ? "rounded-control" : "rounded-card"))}
+        style={{ aspectRatio: 4 / 3 }}
+      >
         <Image source={source} contentFit="cover" transition={150} accessibilityLabel={label} style={{ width: "100%", height: "100%" }} />
       </View>
       {regenerable && owner ? (
@@ -82,10 +89,10 @@ export function ShoePhoto({ id, size = "full", closeUp, regenerable }: Props) {
           accessibilityState={{ busy, disabled: busy }}
           disabled={busy}
           onPress={again}
-          className="mt-stack min-h-[44px] flex-row items-center justify-center gap-stack self-start rounded-control bg-secondary px-inset active:bg-border"
+          className="mt-stack min-h-[44px] flex-row items-center justify-center gap-stack self-start rounded-full border-hairline border-foreground/40 px-inset active:bg-secondary"
         >
           {busy ? <ActivityIndicator size="small" color={colors.foreground} /> : null}
-          <Text className="font-archivo-md text-[15px] leading-[20px] text-foreground">
+          <Text className="font-archivo-md text-[12px] uppercase leading-[16px] text-foreground" style={{ letterSpacing: 1.4 }}>
             {busy ? "Making a new photo, about a minute…" : "Regenerate"}
           </Text>
         </Pressable>

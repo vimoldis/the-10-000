@@ -22,3 +22,10 @@ export function useColumns(minWidth: number, gap: number = space.item, margin: n
   const columns = Math.max(1, Math.floor((inner + gap) / (minWidth + gap)));
   return { columns, width: (inner - gap * (columns - 1)) / columns };
 }
+
+/** From this window width the app lays out in columns with its navigation across the top; below it, a phone. */
+export const WIDE_FROM = 900;
+
+export function useWide(): boolean {
+  return useWindowDimensions().width >= WIDE_FROM;
+}

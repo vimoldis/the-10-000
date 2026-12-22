@@ -5,6 +5,7 @@ import { Archivo_400Regular } from "@expo-google-fonts/archivo/400Regular";
 import { Archivo_500Medium } from "@expo-google-fonts/archivo/500Medium";
 import { Archivo_700Bold } from "@expo-google-fonts/archivo/700Bold";
 import { Archivo_900Black } from "@expo-google-fonts/archivo/900Black";
+import { CormorantGaramond_300Light } from "@expo-google-fonts/cormorant-garamond/300Light";
 import Constants from "expo-constants";
 import { useFonts } from "expo-font";
 import { Stack, ThemeProvider } from "expo-router";
@@ -67,7 +68,13 @@ export default function RootLayout() {
   const scheme = useAppColorScheme();
   const entranceReady = useEntranceReady();
   const colors = useThemeColors();
-  const [fontsLoaded, fontError] = useFonts({ Archivo_400Regular, Archivo_500Medium, Archivo_700Bold, Archivo_900Black });
+  const [fontsLoaded, fontError] = useFonts({
+    Archivo_400Regular,
+    Archivo_500Medium,
+    Archivo_700Bold,
+    Archivo_900Black,
+    CormorantGaramond_300Light,
+  });
 
   useLayoutEffect(() => {
     // Native applies app.json's userInterfaceStyle itself; on web nothing reads it, so seed NativeWind's store.
@@ -108,7 +115,7 @@ export default function RootLayout() {
                 <LovablePreviewTextSelection />
                 <ReduceMotionSync />
                 <OSBridge />
-                <StatusBar style="auto" />
+                <StatusBar style="light" />
                 <ExpandHost>
                  <LovableApiGate>
                   <Stack
@@ -117,7 +124,7 @@ export default function RootLayout() {
                       ...platformStackOptions,
                       headerShadowVisible: false,
                       headerTintColor: colors.foreground,
-                      headerTitleStyle: { fontFamily: "Archivo_700Bold", color: colors.foreground },
+                      headerTitleStyle: { fontFamily: "Archivo_500Medium", fontSize: 15, color: colors.foreground },
                       headerBackButtonDisplayMode: "minimal",
                       headerStyle: Platform.OS === "web" ? { backgroundColor: colors.background } : undefined,
                       contentStyle: { backgroundColor: colors.background },
@@ -130,7 +137,7 @@ export default function RootLayout() {
                       <Stack.Screen name="(tabs)" />
                       <Stack.Screen
                         name="capital/[code]"
-                        options={{ headerShown: true, title: "Editions", headerRight: () => <ProfileButton /> }}
+                        options={{ headerShown: true, title: "Capital", headerRight: () => <ProfileButton /> }}
                       />
                       <Stack.Screen
                         name="pair/[id]"

@@ -1,6 +1,7 @@
 import { Text, View } from "react-native";
 
 import { MaterialIcon, PatternIcon } from "@/components/EditionIcons";
+import { Label, Rule } from "@/components/Type";
 import { LOCAL_NAME_NOTE, type Shoe } from "@/lib/shoe";
 
 /** One line of the passport: what it is on the left, the pair's own answer on the right. */
@@ -22,7 +23,7 @@ function Field({
   return (
     <View>
       <View className="min-h-[52px] flex-row items-center gap-inset py-item">
-        <Text className="w-[104px] font-archivo text-[15px] leading-[20px] text-muted-foreground">{label}</Text>
+        <Label className="w-[104px]">{label}</Label>
         <View className="flex-1 items-end">
           <View className="flex-row items-center gap-stack">
             {swatch ? (
@@ -33,14 +34,14 @@ function Field({
               />
             ) : null}
             {icon}
-            <Text className="shrink text-right font-archivo-md text-[17px] leading-[22px] text-foreground">{value}</Text>
+            <Text className="shrink text-right font-archivo text-[16px] leading-[22px] text-foreground">{value}</Text>
           </View>
           {note ? (
             <Text className="mt-inline text-right font-archivo text-[13px] leading-[18px] text-muted-foreground">{note}</Text>
           ) : null}
         </View>
       </View>
-      {last ? null : <View className="h-hairline bg-border" />}
+      {last ? null : <Rule />}
     </View>
   );
 }

@@ -1,9 +1,9 @@
-import { Pressable, Text } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
 import { tick } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
 
-/** One choice in a filter row. The chosen one wears the lime; tapping it again clears it. */
+/** One choice in a filter row. The chosen one gets the ivory outline and the lime dot; tapping it again clears it. */
 export function Chip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
   return (
     <Pressable
@@ -14,16 +14,12 @@ export function Chip({ label, selected, onPress }: { label: string; selected: bo
         onPress();
       }}
       className={cn(
-        "min-h-[44px] items-center justify-center rounded-control px-inset",
-        selected ? "bg-[#CDE05F] dark:bg-[#CDE05F]" : "bg-secondary active:bg-border",
+        "min-h-[44px] flex-row items-center justify-center gap-stack rounded-full border-hairline px-inset active:bg-secondary",
+        selected ? "border-foreground" : "border-foreground/25",
       )}
     >
-      <Text
-        className={cn(
-          "font-archivo-md text-[15px] leading-[20px]",
-          selected ? "text-[#1A1714] dark:text-[#1A1714]" : "text-foreground",
-        )}
-      >
+      {selected ? <View className="h-[6px] w-[6px] rounded-full bg-accent" /> : null}
+      <Text className={cn("font-archivo text-[14px] leading-[20px]", selected ? "text-foreground" : "text-muted-foreground")}>
         {label}
       </Text>
     </Pressable>
