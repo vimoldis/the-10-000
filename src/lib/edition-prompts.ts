@@ -185,7 +185,10 @@ const PATTERNS: readonly (((colour: string) => string) | null)[] = [
 ];
 
 // A symbol the owner worded herself, by capital code. Brussels (22 Dec 2026): the Manneken Pis alone; she had the speech bubble removed.
+// Amsterdam "XXX" and Abuja "City Gate" (22 Dec 2026) replaced canal houses and Zuma Rock.
 const OWN_EMBROIDERY: Record<string, string> = {
+  "11": "three white St Andrew's crosses stacked vertically on a narrow black vertical band, as on the Amsterdam flag, as a clean stitched embroidery, with no letters or words",
+  "66": "the Abuja City Gate arch, embroidered in white thread, with no letters or words",
   "12": "the Manneken Pis, the small bronze-brown statue of a boy on a grey stone pedestal with a fine arc of blue water, with no speech bubble and no letters or words",
 };
 

@@ -151,6 +151,19 @@ describe("Find and filters", () => {
     expect(closestEdition("8558", seoul)).toBeNull(); // a capital with no photo at all
   });
 
+  test("Amsterdam's symbol is XXX and Abuja's is City Gate, in the name, the story and the photo request", () => {
+    const amsterdam = decode("1111")!;
+    expect(amsterdam.capital.symbol).toBe("XXX");
+    expect(amsterdam.name).toBe("Amsterdam XXX");
+    expect(amsterdam.story).toContain("Born in Amsterdam, carrying its XXX, ");
+    expect(editionPrompt("1111", "symbol")!).toContain("three white St Andrew's crosses stacked vertically on a narrow black vertical band");
+    const abuja = decode("6666")!;
+    expect(abuja.capital.symbol).toBe("City Gate");
+    expect(abuja.name).toBe("Abuja City Gate");
+    expect(abuja.story).toContain("Born in Abuja, carrying its City Gate, ");
+    expect(editionPrompt("6666", "symbol")!).toContain("the Abuja City Gate arch, embroidered in white thread");
+  });
+
   test("one name on the shoe: Brussels is BRUSSELS, and its embroidery is the Manneken Pis with no speech bubble", () => {
     expect(decode("1221")!.capital.localName).toBe("BRUSSELS");
     const main = editionPrompt("1221", "main")!;
