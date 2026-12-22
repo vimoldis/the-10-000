@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Btn } from "@/components/Btn";
 import { MaterialIcon, PatternIcon } from "@/components/EditionIcons";
+import { HOME_EDITION, useHomeRequests } from "@/lib/home-slide";
 import { ShoePhoto } from "@/components/ShoePhoto";
 import { TopNav, useBottomClearance } from "@/components/TopNav";
 import { Label, LocalName, MarkedLabel, Rule } from "@/components/Type";
@@ -29,6 +30,9 @@ const MOST_DOTS = 10;
 // What the web's <a> needs to open in a new tab; a phone ignores it and opens the browser or Instagram.
 const newTab: object = { hrefAttrs: { target: "_blank", rel: "noopener noreferrer" } };
 
+// The logo taps this screen has already answered.
+let seenHomeRequests = 0;
+
 export default function EditionsScreen() {
   const insets = useSafeAreaInsets();
   const clearance = useBottomClearance();
@@ -44,6 +48,18 @@ export default function EditionsScreen() {
   const shoe = shoes[index];
   // The slide just left stays mounted so it can dissolve out; no other photo is loaded.
   const leaving = useRef<string | null>(null);
+
+  // The logo always leads to the Seoul edition, from any page and from any slide.
+  const homeRequests = useHomeRequests();
+  useEffect(() => {
+    if (homeRequests === seenHomeRequests) return;
+    seenHomeRequests = homeRequests;
+    lastId = HOME_EDITION;
+    setCurrentId((before) => {
+      if (before !== HOME_EDITION) leaving.current = before;
+      return HOME_EDITION;
+    });
+  }, [homeRequests]);
 
   const go = (to: number) => {
     if (shoes.length < 2) return;
@@ -83,7 +99,7 @@ export default function EditionsScreen() {
   const open = () => router.push(`/pair/${shoe.id}`);
   // The credit at the bottom: a plain link to her Instagram. On the web it is an <a> the browser opens in a new tab.
   const credit = (
-    <Link href="https://www.instagram.com/vimoldis/" target="_blank" rel="noopener noreferrer" asChild>
+    <Link href="https://www.instagram.com/vimoldis" target="_blank" rel="noopener noreferrer" asChild>
       <Btn
         label="@vimoldis"
         labelClassName="normal-case"

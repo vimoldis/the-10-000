@@ -184,9 +184,9 @@ const PATTERNS: readonly (((colour: string) => string) | null)[] = [
   (c) => `a smooth gradient fade into ${c}`,
 ];
 
-// A symbol the owner worded herself, by capital code. Brussels (22 Dec 2026): she asked for the Manneken Pis back, beside the speech bubble.
+// A symbol the owner worded herself, by capital code. Brussels (22 Dec 2026): the Manneken Pis alone; she had the speech bubble removed.
 const OWN_EMBROIDERY: Record<string, string> = {
-  "12": "the Manneken Pis, the small bronze-brown statue of a boy on a grey stone pedestal with a fine arc of blue water, and beside its head one small empty comic speech bubble outlined in yellow thread, with no letters or words",
+  "12": "the Manneken Pis, the small bronze-brown statue of a boy on a grey stone pedestal with a fine arc of blue water, with no speech bubble and no letters or words",
 };
 
 /** A plain name for an accent colour, so the request reads "deep blue (#1F3A68)". */

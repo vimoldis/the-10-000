@@ -151,13 +151,13 @@ describe("Find and filters", () => {
     expect(closestEdition("8558", seoul)).toBeNull(); // a capital with no photo at all
   });
 
-  test("one name on the shoe: Brussels is BRUSSELS, and its embroidery is the Manneken Pis beside a speech bubble", () => {
+  test("one name on the shoe: Brussels is BRUSSELS, and its embroidery is the Manneken Pis with no speech bubble", () => {
     expect(decode("1221")!.capital.localName).toBe("BRUSSELS");
     const main = editionPrompt("1221", "main")!;
     expect(main).toContain("Heel tab embroidered with the text 'BRUSSELS'");
     expect(main).toContain("Tongue label: 'BRUSSELS'.");
     expect(main).toContain("the Manneken Pis");
-    expect(main).toContain("one small empty comic speech bubble");
+    expect(main).toContain("with no speech bubble");
     for (const c of CAPITALS) expect(c.localName).not.toMatch(/\/|·/);
   });
 
