@@ -4,10 +4,17 @@ import { useSyncExternalStore } from "react";
 export const HOME_EDITION = "3127";
 
 let requests = 0;
+let entered = false;
+
+/** Whether the opening page has been passed since the app started; until then home leads to it. */
+export function hasEntered(): boolean {
+  return entered;
+}
 const listeners = new Set<() => void>();
 
 /** Asks the home slider to show the Seoul edition; the logo calls it on every tap. */
 export function showHomeEdition(): void {
+  entered = true;
   requests += 1;
   for (const listener of listeners) listener();
 }

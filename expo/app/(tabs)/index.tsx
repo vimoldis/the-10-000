@@ -1,4 +1,4 @@
-import { Link, useRouter } from "expo-router";
+import { Link, Redirect, useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Btn } from "@/components/Btn";
 import { MaterialIcon, PatternIcon } from "@/components/EditionIcons";
-import { HOME_EDITION, useHomeRequests } from "@/lib/home-slide";
+import { hasEntered, HOME_EDITION, useHomeRequests } from "@/lib/home-slide";
 import { ShoePhoto } from "@/components/ShoePhoto";
 import { TopNav, useBottomClearance } from "@/components/TopNav";
 import { Label, LocalName, MarkedLabel, Rule } from "@/components/Type";
@@ -34,6 +34,12 @@ const newTab: object = { hrefAttrs: { target: "_blank", rel: "noopener noreferre
 let seenHomeRequests = 0;
 
 export default function EditionsScreen() {
+  // The app starts on the opening page; its button, or the logo, leads here.
+  if (!hasEntered()) return <Redirect href="/welcome" />;
+  return <Editions />;
+}
+
+function Editions() {
   const insets = useSafeAreaInsets();
   const clearance = useBottomClearance();
   const wide = useWide();

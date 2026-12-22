@@ -42,6 +42,10 @@ export default {
         "archivo-md": ["Archivo_500Medium"],
         "archivo-bold": ["Archivo_700Bold"],
         "archivo-black": ["Archivo_900Black"],
+        // The opening page's two faces.
+        "instrument": ["InstrumentSerif_400Regular"],
+        "instrument-italic": ["InstrumentSerif_400Regular_Italic"],
+        "display-black": ["ArchivoBlack_400Regular"],
       },
       borderWidth: { hairline },
       height: { hairline },

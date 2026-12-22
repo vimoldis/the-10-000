@@ -5,6 +5,9 @@ import { Archivo_400Regular } from "@expo-google-fonts/archivo/400Regular";
 import { Archivo_500Medium } from "@expo-google-fonts/archivo/500Medium";
 import { Archivo_700Bold } from "@expo-google-fonts/archivo/700Bold";
 import { Archivo_900Black } from "@expo-google-fonts/archivo/900Black";
+import { ArchivoBlack_400Regular } from "@expo-google-fonts/archivo-black/400Regular";
+import { InstrumentSerif_400Regular } from "@expo-google-fonts/instrument-serif/400Regular";
+import { InstrumentSerif_400Regular_Italic } from "@expo-google-fonts/instrument-serif/400Regular_Italic";
 import { CormorantGaramond_300Light } from "@expo-google-fonts/cormorant-garamond/300Light";
 import Constants from "expo-constants";
 import { useFonts } from "expo-font";
@@ -87,6 +90,9 @@ export default function RootLayout() {
     Archivo_700Bold,
     Archivo_900Black,
     CormorantGaramond_300Light,
+    ArchivoBlack_400Regular,
+    InstrumentSerif_400Regular,
+    InstrumentSerif_400Regular_Italic,
   });
 
   useLayoutEffect(() => {
@@ -154,6 +160,8 @@ export default function RootLayout() {
                     {/* Open to everyone: looking at the pairs needs no account. */}
                     <Stack.Protected guard={true}>
                       <Stack.Screen name="(tabs)" />
+                      {/* The opening page: the first thing shown when the app starts. */}
+                      <Stack.Screen name="welcome" />
                       <Stack.Screen
                         name="capital/[code]"
                         options={{ headerShown: true, title: "Capital", headerTitle: headerLogo, headerTitleAlign: "center", headerRight: () => <HeaderActions /> }}
