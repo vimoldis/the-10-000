@@ -27,6 +27,7 @@ import { platformStackOptions } from "../components/native/stackOptions";
 import { OSBridge } from "../components/os/OSBridge";
 import { Logo } from "../components/Logo";
 import { HeaderActions } from "../components/HeaderActions";
+import { HeaderShoeAndBack } from "../components/HeaderShoe";
 import { ExpandHost } from "../components/ui/ExpandCard";
 import { clearAccount, loadAccount } from "../lib/account";
 import { loadPhotos } from "../lib/photos";
@@ -164,11 +165,11 @@ export default function RootLayout() {
                       <Stack.Screen name="welcome" />
                       <Stack.Screen
                         name="capital/[code]"
-                        options={{ headerShown: true, title: "Capital", headerTitle: headerLogo, headerTitleAlign: "center", headerRight: () => <HeaderActions /> }}
+                        options={{ headerShown: true, title: "Capital", headerTitle: headerLogo, headerTitleAlign: "center", headerLeft: () => <HeaderShoeAndBack />, headerRight: () => <HeaderActions /> }}
                       />
                       <Stack.Screen
                         name="pair/[id]"
-                        options={{ headerShown: true, title: "Passport", headerTitle: headerLogo, headerTitleAlign: "center", headerRight: () => <HeaderActions /> }}
+                        options={{ headerShown: true, title: "Passport", headerTitle: headerLogo, headerTitleAlign: "center", headerLeft: () => <HeaderShoeAndBack />, headerRight: () => <HeaderActions /> }}
                       />
                     </Stack.Protected>
                   </Stack>

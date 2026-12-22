@@ -5,16 +5,13 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { LimeFill, useLime } from "@/components/Lime";
 import { Logo } from "@/components/Logo";
-import { SHOE_BOX, ShoeOutline } from "@/components/ShoeOutline";
+import { ShoeMark } from "@/components/ShoeMark";
+import { SHOE_BOX } from "@/components/ShoeOutline";
 import { showHomeEdition } from "@/lib/home-slide";
 import { useThemeColors } from "@/lib/theme";
-import { cn } from "@/lib/utils";
 
 // On a wide screen the shoe stops growing here, so the button stays in view.
 const WIDEST_SHOE = 880;
-// Where the three lines sit inside the shoe, in the drawing's own units, so they scale with it.
-const LINES = { left: 548, top: 254, serif: 64, black: 51, lineHeight: 65 };
-
 /** The opening page: the first thing shown when the app starts. One button leads on to the editions. */
 export default function WelcomeScreen() {
   const insets = useSafeAreaInsets();
@@ -60,7 +57,6 @@ export default function WelcomeScreen() {
 
 /** The outline shoe with its three lines. Under the cursor or a finger it fills with lime, and it opens the editions. */
 function Shoe({ width, onOpen }: { width: number; onOpen: () => void }) {
-  const colors = useThemeColors();
   const lime = useLime();
   const filledStyle = useAnimatedStyle(() => ({ opacity: lime.progress.value }));
   const height = (SHOE_BOX.height * width) / SHOE_BOX.width;
@@ -74,11 +70,9 @@ function Shoe({ width, onOpen }: { width: number; onOpen: () => void }) {
       className="mt-group"
       style={{ width, height }}
     >
-      <ShoeOutline width={width} stroke={colors.foreground} fill="none" inner={colors.foreground} innerOpacity={0.4} />
-      <Lines width={width} filled={false} />
+      <ShoeMark width={width} look="outline" />
       <Animated.View aria-hidden pointerEvents="none" testID="shoe-filled" style={[StyleSheet.absoluteFill, filledStyle]}>
-        <ShoeOutline width={width} stroke={colors.accent} fill={colors.accent} inner={colors.background} innerOpacity={1} />
-        <Lines width={width} filled />
+        <ShoeMark width={width} look="lime" />
       </Animated.View>
     </Pressable>
   );
@@ -104,29 +98,5 @@ function FindButton({ onOpen }: { onOpen: () => void }) {
         FIND YOUR CAPITAL →
       </Animated.Text>
     </Pressable>
-  );
-}
-
-function Lines({ width, filled }: { width: number; filled: boolean }) {
-  const scale = width / SHOE_BOX.width;
-  const line = { lineHeight: LINES.lineHeight * scale };
-  const serif = { fontSize: LINES.serif * scale, ...line };
-  return (
-    <View pointerEvents="none" style={{ position: "absolute", left: LINES.left * scale, top: LINES.top * scale }}>
-      <Text allowFontScaling={false} numberOfLines={1} style={serif} className={cn("font-instrument-italic", filled ? "text-background" : "text-foreground")}>
-        One shoe.
-      </Text>
-      <Text
-        allowFontScaling={false}
-        numberOfLines={1}
-        style={{ fontSize: LINES.black * scale, ...line }}
-        className={cn("font-display-black", filled ? "text-background" : "text-foreground")}
-      >
-        100 capitals.
-      </Text>
-      <Text allowFontScaling={false} numberOfLines={1} style={serif} className={cn("font-instrument", filled ? "text-background" : "text-accent")}>
-        10,000 identities.
-      </Text>
-    </View>
   );
 }

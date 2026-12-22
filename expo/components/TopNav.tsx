@@ -2,6 +2,7 @@ import { usePathname, useRouter } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 
 import { useTabBarClearance } from "@/components/floating-tab-bar";
+import { HeaderShoe } from "@/components/HeaderShoe";
 import { Logo } from "@/components/Logo";
 import { HeaderActions } from "@/components/HeaderActions";
 import { useWide } from "@/lib/layout";
@@ -15,7 +16,7 @@ export function useBottomClearance(): number {
 }
 
 /**
- * The thin bar across the top: the "10k.Nikes" logo in the centre, search, save and profile icons on the right.
+ * The thin bar across the top: the small lime shoe at the far left, the "10k.Nikes" logo in the centre, search, save and profile icons on the right.
  * On a wide window Find and My pair sit beside the profile icon; on a phone they are the tabs at the bottom.
  */
 export function TopNav({ className }: { className?: string }) {
@@ -25,7 +26,9 @@ export function TopNav({ className }: { className?: string }) {
 
   return (
     <View className={cn("min-h-[44px] flex-row items-center", className)}>
-      <View className="flex-1" />
+      <View className="flex-1 flex-row">
+        <HeaderShoe />
+      </View>
       <Logo />
 
       <View className="flex-1 flex-row items-center justify-end gap-inset">
