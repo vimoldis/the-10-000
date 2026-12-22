@@ -8,37 +8,37 @@ export { innerRadius, radius } from "./radius";
 export const space = { inline: 4, stack: 8, item: 12, inset: 16, margin: 20, group: 32, pause: 48, hero: 96 } as const;
 
 // One device pixel: the width of every separator line (`border-hairline`, `h-hairline` in classes).
-// The idea: a number is a shoe. The 4-digit ID is set as large as the screen allows and the pair redraws under it.
+// The idea: one pair per person. The photo and the capital's own name lead; the ID stays out of sight.
 // Type: Archivo (Black for figures). Motion verb: stamp.
 export const hairline = StyleSheet.hairlineWidth;
 
 // Hex mirror of the RGB channels in global.css — change a token in both places.
 export const palette = {
   light: {
-    background: "#eeece7",
+    background: "#f6f1e7",
     foreground: "#1a1714",
-    card: "#f8f7f4",
+    card: "#fbf8f1",
     cardForeground: "#1a1714",
     primary: "#1a1714",
-    primaryForeground: "#eeece7",
-    secondary: "#dfddd8",
+    primaryForeground: "#f6f1e7",
+    secondary: "#e9e3d7",
     secondaryForeground: "#1a1714",
-    muted: "#dfddd8",
+    muted: "#e9e3d7",
     mutedForeground: "#625f5c",
     destructive: "#be1e1e",
     destructiveForeground: "#ffffff",
-    border: "#d5d2cd",
-    input: "#dfddd8",
+    border: "#ddd6c9",
+    input: "#e9e3d7",
   },
   dark: {
     background: "#1a1714",
-    foreground: "#eeece7",
+    foreground: "#f6f1e7",
     card: "#24211d",
-    cardForeground: "#eeece7",
+    cardForeground: "#f6f1e7",
     primary: "#cde05f",
     primaryForeground: "#1a1714",
     secondary: "#2e2a26",
-    secondaryForeground: "#eeece7",
+    secondaryForeground: "#f6f1e7",
     muted: "#2e2a26",
     mutedForeground: "#aca8a1",
     destructive: "#ff6961",

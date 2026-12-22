@@ -1,5 +1,6 @@
 import { Text, View } from "react-native";
 
+import { MaterialIcon, PatternIcon } from "@/components/EditionIcons";
 import { LOCAL_NAME_NOTE, type Shoe } from "@/lib/shoe";
 
 /** One line of the passport: what it is on the left, the pair's own answer on the right. */
@@ -8,12 +9,14 @@ function Field({
   value,
   note,
   swatch,
+  icon,
   last,
 }: {
   label: string;
   value: string;
   note?: string;
   swatch?: string;
+  icon?: React.ReactNode;
   last?: boolean;
 }) {
   return (
@@ -29,6 +32,7 @@ function Field({
                 style={{ backgroundColor: swatch }}
               />
             ) : null}
+            {icon}
             <Text className="shrink text-right font-archivo-md text-[17px] leading-[22px] text-foreground">{value}</Text>
           </View>
           {note ? (
@@ -52,8 +56,8 @@ export function PassportFields({ shoe }: { shoe: Shoe }) {
         value={capital.localName}
         note={capital.scriptPending ? `Local script pending. ${LOCAL_NAME_NOTE}` : LOCAL_NAME_NOTE}
       />
-      <Field label="Pattern" value={shoe.pattern} />
-      <Field label="Material" value={shoe.material} />
+      <Field label="Pattern" value={shoe.pattern} icon={<PatternIcon index={shoe.patternIndex} size={20} />} />
+      <Field label="Material" value={shoe.material} icon={<MaterialIcon index={shoe.materialIndex} size={20} />} />
       <Field label="Base" value={shoe.baseLabel} swatch={capital.accent} />
       <Field label="Symbol" value={capital.symbol} last />
     </View>

@@ -23,7 +23,7 @@ export function ShoePhoto({ id, size = "full", closeUp }: Props) {
       <View
         className="w-full items-center justify-center rounded-control bg-secondary"
         style={{ aspectRatio: 4 / 3 }}
-        accessibilityLabel={id && shoe ? `Pair ${id}, coming soon` : undefined}
+        accessibilityLabel={shoe ? `${shoe.capital.name}, ${shoe.pattern}, ${shoe.material}: coming soon` : undefined}
       >
         {shoe ? (
           <Text
@@ -46,8 +46,8 @@ export function ShoePhoto({ id, size = "full", closeUp }: Props) {
       ? photos.thumb
       : photos.main;
   const label = closeUp
-    ? `${closeUpTitles(shoe)[closeUp]}, close-up of pair ${shoe.id}`
-    : `Photo of pair ${shoe.id}: ${shoe.capital.name}, ${shoe.pattern}, ${shoe.material}, ${shoe.baseLabel}`;
+    ? `${closeUpTitles(shoe)[closeUp]}, close-up of ${shoe.name}`
+    : `Photo of ${shoe.name}: ${shoe.pattern}, ${shoe.material}, ${shoe.baseLabel}`;
 
   return (
     <View className="w-full overflow-hidden rounded-control border-hairline border-foreground/10 bg-secondary" style={{ aspectRatio: 4 / 3 }}>

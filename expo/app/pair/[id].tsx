@@ -5,14 +5,15 @@ import { Pressable, ScrollView, Share, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Btn } from "@/components/Btn";
+import { EditionIcons } from "@/components/EditionIcons";
 import { PassportFields } from "@/components/Passport";
 import { ShoePhoto } from "@/components/ShoePhoto";
 import { useToast } from "@/components/ui/Toast";
 import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
-import { getMyPair, setCurrentId, setMyPair, useMyPair } from "@/lib/pairs";
+import { getMyPair, setMyPair, useMyPair } from "@/lib/pairs";
 import { closeUpTitles, photosOf } from "@/lib/photos";
-import { cleanId, decode } from "@/lib/shoe";
+import { decode } from "@/lib/shoe";
 import { useToastClearance } from "@/lib/toast-clearance";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
@@ -33,9 +34,9 @@ export default function PassportScreen() {
   if (!shoe) {
     return (
       <View className="flex-1 justify-center bg-background px-margin">
-        <Text className="font-archivo-black text-[34px] leading-[40px] text-foreground">#{cleanId(raw) || "—"}</Text>
+        <Text className="font-archivo-black text-[34px] leading-[40px] text-foreground">No pair here.</Text>
         <Text className="mt-stack font-archivo text-[17px] leading-[22px] text-muted-foreground">
-          This isn't a pair number. A pair has four digits, 0000 to 9999.
+          This link doesn't lead to a pair. Find one by its capital instead.
         </Text>
         <Btn label="Find a pair" variant="ink" className="mt-group" onPress={() => router.replace("/")} />
       </View>
@@ -46,11 +47,11 @@ export default function PassportScreen() {
     return (
       <View className="flex-1 justify-center bg-background px-margin">
         <ShoePhoto id={shoe.id} />
-        <Text className="mt-inset font-archivo-black text-[34px] leading-[40px] text-foreground">#{shoe.id}</Text>
+        <Text className="mt-inset font-archivo-black text-[34px] leading-[40px] text-foreground">{shoe.name}</Text>
         <Text className="mt-stack font-archivo text-[17px] leading-[22px] text-muted-foreground">
-          This pair is coming soon.
+          {shoe.pattern}, {shoe.material}. This pair is coming soon.
         </Text>
-        <Btn label="See the pairs that are here" variant="ink" className="mt-group" onPress={() => router.replace("/number")} />
+        <Btn label="See the pairs that are here" variant="ink" className="mt-group" onPress={() => router.replace("/pairs")} />
       </View>
     );
   }
@@ -61,7 +62,6 @@ export default function PassportScreen() {
   const pick = () => {
     const before = getMyPair();
     setMyPair(shoe.id);
-    setCurrentId(shoe.id);
     success();
     toast.show({ message: "Saved as My pair", action: { label: "Undo", onPress: () => setMyPair(before) } });
   };
@@ -69,7 +69,7 @@ export default function PassportScreen() {
   const share = async () => {
     const url = Linking.createURL(`/pair/${shoe.id}`);
     try {
-      await Share.share({ message: `${shoe.name} — pair #${shoe.id} of The 10,000\n${url}` });
+      await Share.share({ message: `${shoe.name}, my pair from The 10,000\n${url}` });
     } catch {
       toast.show({ message: "Sharing isn't available here" });
     }
@@ -82,23 +82,27 @@ export default function PassportScreen() {
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ ...readable, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 32 }}
       >
-        <View className="flex-row items-baseline justify-between gap-inset">
-          <Text
-            className="font-archivo-black text-foreground"
-            style={{ fontSize: 68, lineHeight: 80, letterSpacing: -2, fontVariant: ["tabular-nums"] }}
-          >
-            #{shoe.id}
-          </Text>
-          <Text className="shrink text-right font-archivo-bold text-[22px] leading-[28px] text-foreground">
-            {shoe.capital.localName}
-          </Text>
-        </View>
+        <Text
+          adjustsFontSizeToFit
+          numberOfLines={2}
+          className="text-foreground"
+          // The system face: local names come in scripts Archivo does not carry.
+          style={{ fontSize: 44, lineHeight: 52, letterSpacing: -1, fontWeight: "800" }}
+        >
+          {shoe.capital.localName}
+        </Text>
+        <Text className="font-archivo text-[15px] leading-[20px] text-muted-foreground">
+          {shoe.capital.name}, {shoe.capital.country}
+        </Text>
 
-        <View className="mt-stack">
+        <View className="mt-item">
           <ShoePhoto id={shoe.id} />
         </View>
 
-        <Text className="mt-inset font-archivo-bold text-[22px] leading-[28px] text-foreground">{shoe.name}</Text>
+        <View className="mt-inset flex-row items-center justify-between gap-inset">
+          <Text className="flex-1 font-archivo-bold text-[22px] leading-[28px] text-foreground">{shoe.name}</Text>
+          <EditionIcons shoe={shoe} />
+        </View>
         <Text className="mt-stack font-archivo text-[17px] leading-[24px] text-foreground">{shoe.story}</Text>
 
         <View className="mt-group">

@@ -21,6 +21,42 @@ const PHOTOS: Record<string, EditionPhotos> = {
       { key: "lace-tag", source: require("../assets/editions/3127-lace-tag.jpg") },
     ],
   },
+  "2913": {
+    main: require("../assets/editions/2913-main.jpg"),
+    thumb: require("../assets/editions/2913-thumb.jpg"),
+    closeUps: [
+      { key: "heel-tab", source: require("../assets/editions/2913-heel-tab.jpg") },
+      { key: "symbol", source: require("../assets/editions/2913-symbol.jpg") },
+      { key: "lace-tag", source: require("../assets/editions/2913-lace-tag.jpg") },
+    ],
+  },
+  "0040": {
+    main: require("../assets/editions/0040-main.jpg"),
+    thumb: require("../assets/editions/0040-thumb.jpg"),
+    closeUps: [
+      { key: "heel-tab", source: require("../assets/editions/0040-heel-tab.jpg") },
+      { key: "symbol", source: require("../assets/editions/0040-symbol.jpg") },
+      { key: "lace-tag", source: require("../assets/editions/0040-lace-tag.jpg") },
+    ],
+  },
+  "7085": {
+    main: require("../assets/editions/7085-main.jpg"),
+    thumb: require("../assets/editions/7085-thumb.jpg"),
+    closeUps: [
+      { key: "heel-tab", source: require("../assets/editions/7085-heel-tab.jpg") },
+      { key: "symbol", source: require("../assets/editions/7085-symbol.jpg") },
+      { key: "lace-tag", source: require("../assets/editions/7085-lace-tag.jpg") },
+    ],
+  },
+  "8268": {
+    main: require("../assets/editions/8268-main.jpg"),
+    thumb: require("../assets/editions/8268-thumb.jpg"),
+    closeUps: [
+      { key: "heel-tab", source: require("../assets/editions/8268-heel-tab.jpg") },
+      { key: "symbol", source: require("../assets/editions/8268-symbol.jpg") },
+      { key: "lace-tag", source: require("../assets/editions/8268-lace-tag.jpg") },
+    ],
+  },
 };
 
 export function photosOf(id: string): EditionPhotos | undefined {

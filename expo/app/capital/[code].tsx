@@ -3,6 +3,7 @@ import { FlatList, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Btn } from "@/components/Btn";
+import { EditionIcons } from "@/components/EditionIcons";
 import { EditionFilters } from "@/components/EditionFilters";
 import { ShoePhoto } from "@/components/ShoePhoto";
 import { useFilters } from "@/lib/filters";
@@ -21,7 +22,7 @@ export default function CapitalScreen() {
   if (!capital) {
     return (
       <View className="flex-1 justify-center bg-background px-margin">
-        <Text className="font-archivo-bold text-[22px] leading-[28px] text-foreground">No capital has this number.</Text>
+        <Text className="font-archivo-bold text-[22px] leading-[28px] text-foreground">No capital here.</Text>
         <Btn label="Find a capital" variant="ink" className="mt-group" onPress={() => router.replace("/")} />
       </View>
     );
@@ -36,16 +37,16 @@ export default function CapitalScreen() {
     <View className="pb-inset">
       <Stack.Screen options={{ title: capital.name }} />
       <View className="px-margin">
-        <View className="flex-row items-baseline justify-between gap-inset">
-          <Text
-            className="font-archivo-black text-foreground"
-            style={{ fontSize: 68, lineHeight: 80, letterSpacing: -2, fontVariant: ["tabular-nums"] }}
-          >
-            {capital.code}
-          </Text>
-          <Text className="shrink text-right font-archivo-bold text-[22px] leading-[28px] text-foreground">{capital.localName}</Text>
-        </View>
-        <Text className="text-right font-archivo text-[13px] leading-[18px] text-muted-foreground">
+        <Text
+          adjustsFontSizeToFit
+          numberOfLines={2}
+          className="text-foreground"
+          // The system face: local names come in scripts Archivo does not carry.
+          style={{ fontSize: 44, lineHeight: 52, letterSpacing: -1, fontWeight: "800" }}
+        >
+          {capital.localName}
+        </Text>
+        <Text className="font-archivo text-[13px] leading-[18px] text-muted-foreground">
           {capital.scriptPending ? `Local script pending. ${LOCAL_NAME_NOTE}` : LOCAL_NAME_NOTE}
         </Text>
 
@@ -90,13 +91,13 @@ export default function CapitalScreen() {
         const shoe = decode(item)!;
         if (!isAvailable(item)) {
           return (
-            <View accessibilityLabel={`Pair ${item}, coming soon`} style={{ width }}>
+            <View accessible accessibilityLabel={`${shoe.pattern}, ${shoe.material}, ${shoe.baseLabel}: coming soon`} style={{ width }}>
               <ShoePhoto id={item} size="thumb" />
-              <Text
-                className="mt-stack font-archivo-black text-[17px] leading-[22px] text-muted-foreground"
-                style={{ fontVariant: ["tabular-nums"] }}
-              >
-                #{item}
+              <View className="mt-stack opacity-50">
+                <EditionIcons shoe={shoe} size={18} />
+              </View>
+              <Text className="mt-inline font-archivo text-[13px] leading-[18px] text-muted-foreground">
+                {shoe.pattern}, {shoe.material}
               </Text>
             </View>
           );
@@ -104,19 +105,16 @@ export default function CapitalScreen() {
         return (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`Pair ${shoe.id}: ${shoe.pattern}, ${shoe.material}, ${shoe.baseLabel}`}
+            accessibilityLabel={`${shoe.name}: ${shoe.pattern}, ${shoe.material}, ${shoe.baseLabel}`}
             onPress={() => router.push(`/pair/${shoe.id}`)}
             className="active:opacity-70"
             style={{ width }}
           >
             <ShoePhoto id={shoe.id} size="thumb" />
-            <Text
-              className="mt-stack font-archivo-black text-[17px] leading-[22px] text-foreground"
-              style={{ fontVariant: ["tabular-nums"] }}
-            >
-              #{shoe.id}
-            </Text>
-            <Text className="font-archivo text-[13px] leading-[18px] text-muted-foreground">
+            <View className="mt-stack">
+              <EditionIcons shoe={shoe} size={18} />
+            </View>
+            <Text className="mt-inline font-archivo-md text-[13px] leading-[18px] text-foreground">
               {shoe.pattern}, {shoe.material}
             </Text>
           </Pressable>

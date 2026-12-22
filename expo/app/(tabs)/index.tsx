@@ -8,7 +8,7 @@ import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { Input } from "@/components/ui/Input";
 import { setFilters, toggle, useFilters } from "@/lib/filters";
 import { readable } from "@/lib/layout";
-import { type Capital, findCapitals, inkOn, REGIONS } from "@/lib/shoe";
+import { type Capital, findCapitals, REGIONS } from "@/lib/shoe";
 import { useThemeColors } from "@/lib/theme";
 
 export default function FindScreen() {
@@ -119,18 +119,10 @@ function CapitalRow({ capital, onPress }: { capital: Capital; onPress: () => voi
       onPress={onPress}
       className="min-h-[72px] flex-row items-center gap-inset px-margin py-item active:bg-secondary"
     >
-      {/* The accent swatch carries the capital's two digits. */}
       <View
-        className="h-[48px] w-[48px] items-center justify-center rounded-control border-hairline border-foreground/10"
+        className="h-[48px] w-[48px] rounded-control border-hairline border-foreground/10"
         style={{ backgroundColor: capital.accent }}
-      >
-        <Text
-          className={inkOn(capital.accent) ? "font-archivo-black text-[17px] text-[#1A1714]" : "font-archivo-black text-[17px] text-white"}
-          style={{ fontVariant: ["tabular-nums"] }}
-        >
-          {capital.code}
-        </Text>
-      </View>
+      />
       <View className="flex-1">
         <View className="flex-row items-baseline gap-stack">
           <Text className="shrink font-archivo-bold text-[17px] leading-[22px] text-foreground">{capital.name}</Text>

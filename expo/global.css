@@ -2,35 +2,35 @@
 @tailwind components;
 @tailwind utilities;
 
-/* RGB channels so tailwind.config.ts can add alpha; lib/theme.ts mirrors them as hex. The 10,000: paper ground,
+/* RGB channels so tailwind.config.ts can add alpha; lib/theme.ts mirrors them as hex. The 10,000: ivory ground (#F6F1E7),
    charcoal ink; acid lime (#CDE05F) is kept for the chosen or primary thing. */
 @layer base {
   :root {
-    --background: 238 236 231;
+    --background: 246 241 231;
     --foreground: 26 23 20;
-    --card: 248 247 244;
+    --card: 251 248 241;
     --card-foreground: 26 23 20;
     --primary: 26 23 20;
-    --primary-foreground: 238 236 231;
-    --secondary: 223 221 216;
+    --primary-foreground: 246 241 231;
+    --secondary: 233 227 215;
     --secondary-foreground: 26 23 20;
-    --muted: 223 221 216;
+    --muted: 233 227 215;
     --muted-foreground: 98 95 92;
     --destructive: 190 30 30;
     --destructive-foreground: 255 255 255;
-    --border: 213 210 205;
-    --input: 223 221 216;
+    --border: 221 214 201;
+    --input: 233 227 215;
   }
 
   .dark:root {
     --background: 26 23 20;
-    --foreground: 238 236 231;
+    --foreground: 246 241 231;
     --card: 36 33 29;
-    --card-foreground: 238 236 231;
+    --card-foreground: 246 241 231;
     --primary: 205 224 95;
     --primary-foreground: 26 23 20;
     --secondary: 46 42 38;
-    --secondary-foreground: 238 236 231;
+    --secondary-foreground: 246 241 231;
     --muted: 46 42 38;
     --muted-foreground: 172 168 161;
     --destructive: 255 105 97;

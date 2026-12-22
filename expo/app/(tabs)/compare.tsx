@@ -3,12 +3,13 @@ import { Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Btn } from "@/components/Btn";
+import { EditionIcons } from "@/components/EditionIcons";
 import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { ShoePhoto } from "@/components/ShoePhoto";
 import { useToast } from "@/components/ui/Toast";
 import { success, tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
-import { getMyPair, setComparePair, setCurrentId, setMyPair, useComparePair, useMyPair } from "@/lib/pairs";
+import { getMyPair, setComparePair, setMyPair, useComparePair, useMyPair } from "@/lib/pairs";
 import { AVAILABLE, isAvailable, randomAvailable } from "@/lib/photos";
 import { decode, type Shoe } from "@/lib/shoe";
 
@@ -34,7 +35,6 @@ export default function CompareScreen() {
   const pick = (shoe: Shoe) => {
     const before = getMyPair();
     setMyPair(shoe.id);
-    setCurrentId(shoe.id);
     success();
     toast.show({ message: "Saved as My pair", action: { label: "Undo", onPress: () => setMyPair(before) } });
     router.push(`/pair/${shoe.id}`);
@@ -65,26 +65,29 @@ export default function CompareScreen() {
               <View key={shoe.id} className="flex-1">
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={`Open the passport of pair ${shoe.id}`}
+                  accessibilityLabel={`Open the passport of ${shoe.name}`}
                   onPress={() => router.push(`/pair/${shoe.id}`)}
                   className="active:opacity-80"
                 >
                   <Text
-                    className="font-archivo-black text-[34px] leading-[40px] text-foreground"
-                    style={{ letterSpacing: -1, fontVariant: ["tabular-nums"] }}
+                    adjustsFontSizeToFit
+                    numberOfLines={1}
+                    className="text-[26px] leading-[40px] text-foreground"
+                    // The system face: local names come in scripts Archivo does not carry.
+                    style={{ letterSpacing: -0.5, fontWeight: "800" }}
                   >
-                    #{shoe.id}
+                    {shoe.capital.localName}
                   </Text>
                   <View className="mt-stack">
                     <ShoePhoto id={shoe.id} size="thumb" />
                   </View>
-                  <Text className="mt-item font-archivo-bold text-[17px] leading-[22px] text-foreground">
-                    {shoe.capital.localName}
-                  </Text>
-                  <Text className="font-archivo text-[13px] leading-[18px] text-muted-foreground">
+                  <Text className="mt-item font-archivo-bold text-[17px] leading-[22px] text-foreground">{shoe.name}</Text>
+                  <View className="mt-stack">
+                    <EditionIcons shoe={shoe} />
+                  </View>
+                  <Text className="mt-stack font-archivo text-[13px] leading-[18px] text-muted-foreground">
                     {shoe.capital.name}, {shoe.capital.country}
                   </Text>
-                  <Text className="mt-inline font-archivo-bold text-[15px] leading-[20px] text-foreground">{shoe.name}</Text>
                   <Text className="mt-stack font-archivo text-[13px] leading-[18px] text-muted-foreground">{shoe.story}</Text>
                 </Pressable>
 
@@ -97,8 +100,7 @@ export default function CompareScreen() {
               </View>
             ) : (
               <View key={`soon-${i}`} className="flex-1">
-                <Text className="font-archivo-black text-[34px] leading-[40px] text-muted-foreground">#····</Text>
-                <View className="mt-stack">
+                <View>
                   <ShoePhoto id={null} />
                 </View>
                 <Text className="mt-item font-archivo-bold text-[17px] leading-[22px] text-foreground">Coming soon</Text>
@@ -124,7 +126,7 @@ export default function CompareScreen() {
                 key={shoe.id}
                 label="Pick this pair"
                 variant="lime"
-                accessibilityLabel={`Pick pair ${shoe.id}`}
+                accessibilityLabel={`Pick ${shoe.name}`}
                 onPress={() => pick(shoe)}
                 className="flex-1 px-stack"
               />

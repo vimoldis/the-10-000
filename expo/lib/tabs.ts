@@ -9,7 +9,13 @@ export const TABS: readonly {
   web: AndroidSymbol;
 }[] = [
   { name: "index", title: "Find", sf: { default: "magnifyingglass", selected: "magnifyingglass" }, md: "search", web: "search" },
-  { name: "number", title: "Number", sf: { default: "number", selected: "number" }, md: "tag", web: "tag" },
+  {
+    name: "pairs",
+    title: "Pairs",
+    sf: { default: "square.grid.2x2", selected: "square.grid.2x2.fill" },
+    md: "grid_view",
+    web: "grid_view",
+  },
   {
     name: "compare",
     title: "Compare",

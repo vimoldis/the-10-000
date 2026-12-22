@@ -26,18 +26,19 @@ export const BASES: readonly { value: Base; label: string }[] = [
 ];
 
 // Words for the story template: {quality} follows the material, {rhythm} follows the pattern.
-const QUALITIES = ["cleanly", "softly", "lightly", "quickly", "brightly"] as const;
+// Leather, suede, canvas, mesh and reflective, and dots, topography, grid, splatter and check, are the owner's exact words.
+const QUALITIES = ["steady as leather", "soft as suede", "easy as canvas", "light as mesh", "sharp as reflected light"] as const;
 const RHYTHMS = [
-  "steady",
-  "playful",
+  "striped",
+  "dotted",
+  "topographic",
   "rolling",
-  "flowing",
-  "measured",
-  "sharp",
-  "wild",
+  "gridded",
+  "faceted",
+  "splattered",
   "restless",
-  "balanced",
-  "slow",
+  "checkered",
+  "fading",
 ] as const;
 
 export type Shoe = {
@@ -54,8 +55,6 @@ export type Shoe = {
   base: Base;
   baseLabel: string;
   colourway: string;
-  /** "CD" of the ID: the pair's number out of its capital's 100. */
-  edition: string;
   name: string;
   story: string;
 };
@@ -68,7 +67,7 @@ export function closeUpTitles(shoe: Shoe): Record<"heel-tab" | "symbol" | "lace-
   return {
     "heel-tab": `Heel tab · ${shoe.capital.localName}`,
     symbol: `${shoe.capital.symbol} embroidery`,
-    "lace-tag": `Lace tag · #${shoe.id}`,
+    "lace-tag": `Lace tag · ${shoe.capital.name.toUpperCase()}`,
   };
 }
 
@@ -105,7 +104,6 @@ export function decode(id: string): Shoe | null {
   const materialIndex = Math.floor(colourIndex / 2);
   const material = MATERIALS[materialIndex];
   const accentBase = colourIndex % 2 === 1;
-  const edition = id.slice(2);
   const baseLabel = accentBase ? "Accent base, white overlays" : "White base, accent overlays";
   return {
     id,
@@ -120,8 +118,8 @@ export function decode(id: string): Shoe | null {
     base: accentBase ? "accent" : "white",
     baseLabel,
     colourway: `${material} · ${baseLabel.toLowerCase()}`,
-    edition,
-    name: `${capital.name} ${capital.symbol} · ${edition}/100`,
+    // No number in the name: IDs stay in code and links, never on screen.
+    name: `${capital.name} ${capital.symbol}`,
     story: `Born in ${capital.name}, carrying its ${symbolInSentence(capital.symbol)}, it moves ${
       QUALITIES[materialIndex]
     } to a ${RHYTHMS[patternIndex]} rhythm.`,

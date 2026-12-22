@@ -1,7 +1,10 @@
 import { describe, expect, test } from "bun:test";
 
 import { closeUpPrompts, photoPrompt, tongueLabel } from "./photo-prompt";
-import { RELEASED, CAPITALS, cleanId, decode, editionsOf, findCapitals, LOCAL_NAME_NOTE, randomId, REGIONS, withCapital } from "./shoe";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+
+import { RELEASED, CAPITALS, cleanId, closeUpTitles, decode, editionsOf, findCapitals, LOCAL_NAME_NOTE, randomId, REGIONS, withCapital } from "./shoe";
 
 describe("ID rule ABCD", () => {
   test("AB = capital, C = pattern, D = colourway", () => {
@@ -31,8 +34,9 @@ describe("ID rule ABCD", () => {
 
   test("name and story templates", () => {
     const shoe = decode("8205")!;
-    expect(shoe.name).toBe("Mexico City Axolotl · 05/100");
-    expect(shoe.story).toMatch(/^Born in Mexico City, carrying its axolotl, it moves \w+ to a \w+ rhythm\.$/);
+    expect(shoe.name).toBe("Mexico City Axolotl");
+    expect(decode("3127")!.name).toBe("Seoul Magpie");
+    expect(shoe.story).toMatch(/^Born in Mexico City, carrying its axolotl, it moves [\w ]+ to a \w+ rhythm\.$/);
     expect(decode("1000")!.story).toContain("carrying its Eiffel Tower outline,");
   });
 
@@ -41,7 +45,7 @@ describe("ID rule ABCD", () => {
     const seen = new Set<string>();
     for (let n = 0; n < 10000; n++) {
       const shoe = decode(String(n).padStart(4, "0"))!;
-      seen.add(`${shoe.capital.code}|${shoe.patternIndex}|${shoe.colourIndex}|${shoe.name}`);
+      seen.add(`${shoe.capital.code}|${shoe.patternIndex}|${shoe.colourIndex}`);
     }
     expect(seen.size).toBe(10000);
   });
@@ -109,7 +113,11 @@ describe("photo prompt", () => {
     expect(prompt).toContain("Heel tab embroidered with the text '서울'");
     expect(prompt).toContain("Tongue label printed 'SEOUL · 서울'");
     expect(prompt).toContain("embroidery of a magpie on the lateral heel panel");
-    expect(prompt).toContain("engraved '#3127'");
+    expect(prompt).toContain("engraved 'SEOUL'");
+    expect(prompt).not.toContain("3127");
+    expect(prompt).toContain("ivory background (#F6F1E7)");
+    expect(photoPrompt(decode("8268")!)).toContain("engraved 'MEXICO CITY'");
+    expect(tongueLabel(decode("8268")!)).toBe("CDMX · CIUDAD DE MÉXICO");
     expect(prompt).toContain("no misspelled text");
     expect(tongueLabel(decode("0000")!)).toBe("STOCKHOLM");
     expect(photoPrompt(decode("3120")!)).toContain("Base panels: white leather");
@@ -125,5 +133,32 @@ describe("released editions", () => {
   test("only the owner's five are released", () => {
     expect([...RELEASED].sort()).toEqual(["0040", "2913", "3127", "7085", "8268"]);
     expect(RELEASED.map((id) => decode(id)!.capital.name)).toEqual(["Seoul", "Kyiv", "Stockholm", "Nairobi", "Mexico City"]);
+  });
+
+  test("all five have their fixed photos: main, small copy and three close-ups", () => {
+    for (const id of RELEASED) {
+      for (const kind of ["main", "thumb", "heel-tab", "symbol", "lace-tag"]) {
+        expect(existsSync(join(import.meta.dir, "../assets/editions", `${id}-${kind}.jpg`))).toBe(true);
+      }
+    }
+  });
+
+  test("the owner's exact stories", () => {
+    expect(RELEASED.map((id) => decode(id)!.story)).toEqual([
+      "Born in Seoul, carrying its magpie, it moves light as mesh to a topographic rhythm.",
+      "Born in Kyiv, carrying its chestnut leaf, it moves soft as suede to a dotted rhythm.",
+      "Born in Stockholm, carrying its three crowns, it moves steady as leather to a gridded rhythm.",
+      "Born in Nairobi, carrying its matatu bus, it moves easy as canvas to a checkered rhythm.",
+      "Born in Mexico City, carrying its axolotl, it moves sharp as reflected light to a splattered rhythm.",
+    ]);
+  });
+
+  test("names and lace tags carry no number", () => {
+    for (const id of RELEASED) {
+      const shoe = decode(id)!;
+      expect(shoe.name).not.toMatch(/\d/);
+      expect(Object.values(closeUpTitles(shoe)).join(" ")).not.toMatch(/\d/);
+    }
+    expect(closeUpTitles(decode("8268")!)["lace-tag"]).toBe("Lace tag · MEXICO CITY");
   });
 });

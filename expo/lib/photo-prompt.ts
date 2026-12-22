@@ -25,11 +25,15 @@ const PATTERN = {
 
 export const PHOTO_NEGATIVE =
   "No people, no hands, no extra shoes, no extra logos, no flags, no three stripes, no trefoil, no shell toe, " +
-  "no warped or melting shape, no wrong silhouette (no high-tops, no Jordans, no Dunks), no misspelled text.";
+  "no warped or melting shape, no wrong silhouette (no high-tops, no Jordans, no Dunks), no numbers, no misspelled text.";
+
+// Tongue labels the owner worded herself.
+const TONGUE: Record<string, string> = { "82": "CDMX · CIUDAD DE MÉXICO" };
 
 /** The tongue label: the capital in capitals, then the local name when it is written differently. */
 export function tongueLabel(shoe: Shoe): string {
-  const { name, localName } = shoe.capital;
+  const { code, name, localName } = shoe.capital;
+  if (TONGUE[code]) return TONGUE[code];
   const upper = name.toUpperCase();
   return localName.toUpperCase() === upper ? upper : `${upper} · ${localName}`;
 }
@@ -54,14 +58,14 @@ function parts(shoe: Shoe) {
 export function photoPrompt(shoe: Shoe): string {
   const p = parts(shoe);
   return [
-    "Studio product photo of a Nike Air Force 1 Low sneaker, side view, toe pointing left, on a plain light grey background (#EEECE7) with a soft shadow.",
+    "Studio product photo of a Nike Air Force 1 Low sneaker, side view, toe pointing left, on a plain ivory background (#F6F1E7) with a soft shadow.",
     "Real stitching, perforated toe box, thick white cupsole with 'AIR' on the midsole, one Nike Swoosh on the side.",
     `Base panels: ${p.base} ${shoe.material.toLowerCase()}, ${p.finish}.`,
     `Overlays on toe cap, eyestay and heel counter: ${p.overlay} with ${p.pattern} in ${p.patternColour}.`,
-    `Heel tab embroidered with the text '${p.localName}' in ${p.accent} thread.`,
+    `Heel tab embroidered with the text '${p.localName}' in ${p.accent} thread, small enough to fit fully inside the tab, centred, never past its edge.`,
     `Tongue label printed '${tongueLabel(shoe)}'.`,
     `Fine tonal embroidery of a ${p.symbol} on the lateral heel panel, clearly stitched, thread texture visible.`,
-    `Small metal lace tag engraved '#${shoe.id}'.`,
+    `Small metal lace tag engraved '${shoe.capital.name.toUpperCase()}'.`,
     "Sharp focus, high detail, realistic lighting, 4:3.",
     PHOTO_NEGATIVE,
   ].join(" ");
@@ -72,12 +76,12 @@ export type CloseUp = { key: "heel-tab" | "symbol" | "lace-tag"; title: string; 
 /** The passport's three close-ups, each described as a detail of the same pair as the main photo. */
 export function closeUpPrompts(shoe: Shoe): CloseUp[] {
   const p = parts(shoe);
-  const same = `Macro studio photo of the same Nike Air Force 1 Low as the reference image, same colours and materials (${p.finish}), light grey background (#EEECE7). Sharp focus, high detail, 4:3. ${PHOTO_NEGATIVE}`;
+  const same = `Macro studio photo of the same Nike Air Force 1 Low as the reference image, same colours and materials (${p.finish}), ivory background (#F6F1E7). Sharp focus, high detail, 4:3. ${PHOTO_NEGATIVE}`;
   return [
     {
       key: "heel-tab",
       title: "Heel tab",
-      prompt: `Close-up of the heel tab, embroidered with the text '${p.localName}' in ${p.accent} thread, every stitch visible. ${same}`,
+      prompt: `Close-up of the heel tab, embroidered with the text '${p.localName}' in ${p.accent} thread, fully inside the tab and centred, every stitch visible. ${same}`,
     },
     {
       key: "symbol",
@@ -86,8 +90,8 @@ export function closeUpPrompts(shoe: Shoe): CloseUp[] {
     },
     {
       key: "lace-tag",
-      title: `Lace tag #${shoe.id}`,
-      prompt: `Close-up of the small metal lace tag on the laces, engraved '#${shoe.id}'. ${same}`,
+      title: `Lace tag ${shoe.capital.name.toUpperCase()}`,
+      prompt: `Close-up of the small metal lace tag on the laces, engraved '${shoe.capital.name.toUpperCase()}'. ${same}`,
     },
   ];
 }
