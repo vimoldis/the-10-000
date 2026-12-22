@@ -10,7 +10,7 @@ export const PATTERNS = [
   "Topography",
   "Waves",
   "Grid",
-  "Diamonds",
+  "Plain",
   "Splatter",
   "City noise",
   "Check",
@@ -27,6 +27,7 @@ export const BASES: readonly { value: Base; label: string }[] = [
 
 // Words for the story template: {quality} follows the material, {rhythm} follows the pattern.
 // Leather, suede, canvas, mesh and reflective, and dots, topography, grid, splatter and check, are the owner's exact words.
+// Plain has no print, and its story ends in her words "in a clean, quiet rhythm".
 const QUALITIES = ["steady as leather", "soft as suede", "easy as canvas", "light as mesh", "sharp as reflected light"] as const;
 const RHYTHMS = [
   "striped",
@@ -34,7 +35,7 @@ const RHYTHMS = [
   "topographic",
   "rolling",
   "gridded",
-  "faceted",
+  null,
   "splattered",
   "restless",
   "checkered",
@@ -152,7 +153,7 @@ export function decode(id: string): Shoe | null {
     name: `${capital.name} ${capital.symbol}`,
     story: `Born in ${capital.name}, carrying its ${symbolInSentence(capital.symbol)}, it moves ${
       QUALITIES[materialIndex]
-    } to a ${RHYTHMS[patternIndex]} rhythm.`,
+    } ${RHYTHMS[patternIndex] ? `to a ${RHYTHMS[patternIndex]} rhythm` : "in a clean, quiet rhythm"}.`,
   };
 }
 

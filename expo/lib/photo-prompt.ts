@@ -16,7 +16,8 @@ const PATTERN = {
   Topography: "fine topographic contour lines",
   Waves: "fine wave lines",
   Grid: "a fine square grid",
-  Diamonds: "small repeating diamonds",
+  // Plain: clean overlays with no print at all.
+  Plain: null,
   Splatter: "paint splatter",
   "City noise": "a dense city-noise texture of small blocks",
   Check: "a small checkerboard",
@@ -61,7 +62,9 @@ export function photoPrompt(shoe: Shoe): string {
     "Studio product photo of a Nike Air Force 1 Low sneaker, side view, toe pointing left, on a plain ivory background (#F6F1E7) with a soft shadow.",
     "Real stitching, perforated toe box, thick white cupsole with 'AIR' on the midsole, one Nike Swoosh on the side.",
     `Base panels: ${p.base} ${shoe.material.toLowerCase()}, ${p.finish}.`,
-    `Overlays on toe cap, eyestay and heel counter: ${p.overlay} with ${p.pattern} in ${p.patternColour}.`,
+    p.pattern
+      ? `Overlays on toe cap, eyestay and heel counter: ${p.overlay} with ${p.pattern} in ${p.patternColour}.`
+      : `Overlays on toe cap, eyestay and heel counter: plain ${p.overlay} with no print or pattern at all, like a classic Air Force 1.`,
     `Heel tab embroidered with the text '${p.localName}' in ${p.accent} thread, small enough to fit fully inside the tab, centred, never past its edge.`,
     `Tongue label printed '${tongueLabel(shoe)}'.`,
     `Fine tonal embroidery of a ${p.symbol} on the lateral heel panel, clearly stitched, thread texture visible.`,

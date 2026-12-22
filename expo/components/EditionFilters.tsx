@@ -2,7 +2,7 @@ import { SymbolView } from "expo-symbols";
 import { type ReactNode, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
-import { clearFilters, setFilters, toggle, useFilters } from "@/lib/filters";
+import { choose, clearFilters, setFilters, useFilters } from "@/lib/filters";
 import { BASES, MATERIALS, PATTERNS, REGIONS } from "@/lib/shoe";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
@@ -96,7 +96,7 @@ export function EditionFilters({
                 key={pattern}
                 label={pattern}
                 selected={filters.patterns.includes(i)}
-                onPress={() => setFilters({ patterns: toggle(filters.patterns, i) })}
+                onPress={() => setFilters({ patterns: choose(filters.patterns, i) })}
               />
             ))}
           </ChipRow>
@@ -106,7 +106,7 @@ export function EditionFilters({
                 key={material}
                 label={material}
                 selected={filters.materials.includes(i)}
-                onPress={() => setFilters({ materials: toggle(filters.materials, i) })}
+                onPress={() => setFilters({ materials: choose(filters.materials, i) })}
               />
             ))}
           </ChipRow>
@@ -116,7 +116,7 @@ export function EditionFilters({
                 key={base.value}
                 label={base.label}
                 selected={filters.bases.includes(base.value)}
-                onPress={() => setFilters({ bases: toggle(filters.bases, base.value) })}
+                onPress={() => setFilters({ bases: choose(filters.bases, base.value) })}
               />
             ))}
           </ChipRow>

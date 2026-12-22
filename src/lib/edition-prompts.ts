@@ -63,12 +63,13 @@ const GROUND = "plain ivory studio background (#F6F1E7), soft shadow";
 
 // Seoul in every pattern: the owner's own words (22 Dec 2026) for the jade pattern printed on the white overlays.
 // Each is #3127 with only that pattern changed, and has a main photo only; #3127 itself is the Topography one.
-const SEOUL_PATTERNS: Record<string, string> = {
+// Plain (#3157) has no words: its overlays carry no pattern at all.
+const SEOUL_PATTERNS: Record<string, string | null> = {
   "3107": "thin parallel jade stripes",
   "3117": "small jade dots",
   "3137": "parallel jade wavy lines",
   "3147": "thin jade square grid lines",
-  "3157": "small solid jade diamond shapes",
+  "3157": null,
   "3167": "jade paint-splatter dots of different sizes",
   "3177": "tiny jade vertical bars of different heights, like a city skyline",
   "3187": "a small jade-and-white checkerboard",
@@ -102,14 +103,15 @@ const MATERIALS = [
   "reflective material that catches the studio light",
 ] as const;
 
-// Each pattern as it is drawn on the overlays, in the colour given.
-const PATTERNS: readonly ((colour: string) => string)[] = [
+// Each pattern as it is drawn on the overlays, in the colour given. Plain (5) has none.
+const PLAIN = "with no print or pattern at all, clean like a classic Air Force 1";
+const PATTERNS: readonly (((colour: string) => string) | null)[] = [
   (c) => `fine diagonal ${c} stripes`,
   (c) => `small ${c} dots`,
   (c) => `fine ${c} topographic contour lines`,
   (c) => `fine ${c} wave lines`,
   (c) => `a fine grid pattern of thin ${c} lines`,
-  (c) => `a pattern of small ${c} diamonds`,
+  null,
   (c) => `a ${c} paint splatter pattern`,
   (c) => `a dense ${c} city-noise pattern of small blocks`,
   (c) => `a ${c} check pattern`,
@@ -149,7 +151,7 @@ export function colourName(hex: string): string {
 
 /** The description of a hero edition the owner did not word herself, in the pattern of the ones she did. */
 function describe(capital: HeroCapital, id: string): Edition {
-  const pattern = PATTERNS[Number(id[2])] ?? PATTERNS[0]!;
+  const pattern = PATTERNS[Number(id[2])] ?? null;
   const colourway = Number(id[3]);
   const material = MATERIALS[Math.floor(colourway / 2)] ?? MATERIALS[0];
   const name = colourName(capital.accent);
@@ -159,7 +161,9 @@ function describe(capital: HeroCapital, id: string): Edition {
   return {
     city,
     base: accentBase ? `${colour} ${material}` : `white ${material}`,
-    over: accentBase ? `white leather with ${pattern(name)}` : `${colour} leather with ${pattern("white")}`,
+    over: pattern
+      ? accentBase ? `white leather with ${pattern(name)}` : `${colour} leather with ${pattern("white")}`
+      : `plain ${accentBase ? "white" : colour} leather ${PLAIN}`,
     heel: capital.heel,
     thread: name,
     tongue: capital.heel.toUpperCase() === city ? city : `${city} · ${capital.heel}`,
@@ -184,14 +188,16 @@ export function canRegenerateEdition(id: string): boolean {
 
 /** The photo request for one image of one edition, or null for an ID that is not a capital's hero edition. */
 export function editionPrompt(id: string, kind: PhotoKind): string | null {
-  const pattern = SEOUL_PATTERNS[id];
-  if (pattern) {
+  if (isPatternEdition(id)) {
+    const pattern = SEOUL_PATTERNS[id];
     if (kind !== "main") return null;
     return [
       "Edit the reference photo of this Nike Air Force 1 Low and keep everything in it exactly as it is:",
       "the jade green (#4FA38A) mesh base panels, the white leather overlays, the heel tab embroidered with '서울', the magpie embroidery, the metal lace tag engraved 'SEOUL',",
       `the ${GROUND}, the same camera angle, framing and lighting.`,
-      `Change only the jade green pattern printed on the white leather overlays (toe cap, eyestay and heel counter): in place of the topographic contour lines, the overlays carry ${pattern}.`,
+      pattern
+        ? `Change only the jade green pattern printed on the white leather overlays (toe cap, eyestay and heel counter): in place of the topographic contour lines, the overlays carry ${pattern}.`
+        : `Change only the white leather overlays (toe cap, eyestay and heel counter): remove the jade topographic contour lines completely, so the overlays are plain white leather ${PLAIN}.`,
       `Sharp focus, high detail, 4:3. ${NEGATIVE}`,
     ].join(" ");
   }

@@ -16,8 +16,8 @@ const PATTERN_PATHS: readonly string[] = [
   "M3 7c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0",
   // Grid
   "M4 4h16v16H4ZM9.3 4v16M14.7 4v16M4 9.300h16M4 14.700h16",
-  // Diamonds
-  "M12 3l8 9-8 9-8-9ZM12 8l3.5 4-3.5 4-3.5-4Z",
+  // Plain: an empty rounded square
+  "M8 4h8a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4Z",
   // Splatter (drawn as circles below)
   "",
   // City noise

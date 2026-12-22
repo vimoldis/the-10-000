@@ -6,7 +6,7 @@ import { join } from "node:path";
 
 import { editionPrompt, SEOUL_PATTERN_IDS, heroIdOf as serverHeroIdOf } from "../../src/lib/edition-prompts";
 import { HERO_CAPITALS } from "../../src/lib/hero-capitals";
-import { clearFilters, getFilters, setFilters, toggle } from "./filters";
+import { choose, clearFilters, getFilters, setFilters, toggle } from "./filters";
 import { patternFamily, RELEASED, CAPITALS, cleanId, closeUpTitles, decode, editionsOf, findCapitals, heroIdOf, LOCAL_NAME_NOTE, randomId, REGIONS, withCapital } from "./shoe";
 
 describe("ID rule ABCD", () => {
@@ -124,6 +124,24 @@ describe("Find and filters", () => {
     expect(editionsOf("31", { patterns: [4], materials: [3], bases: ["accent"] })).toEqual(["3147"]);
   });
 
+  test("Pattern, Material and Base hold one choice each: another button takes it over, the active one turns off", () => {
+    expect(choose([], 4)).toEqual([4]);
+    expect(choose([4], 7)).toEqual([7]);
+    expect(choose([7], 7)).toEqual([]);
+    expect(choose(["white"], "accent")).toEqual(["accent"]);
+  });
+
+  test("Plain is pattern 5: no print, and its own story ending", () => {
+    expect(decode("3157")!.pattern).toBe("Plain");
+    expect(decode("3157")!.story).toBe("Born in Seoul, carrying its magpie, it moves light as mesh in a clean, quiet rhythm.");
+    expect(decode("2950")!.story).toBe("Born in Kyiv, carrying its chestnut leaf, it moves steady as leather in a clean, quiet rhythm.");
+    expect(photoPrompt(decode("3157")!)).toContain("plain white with no print or pattern at all");
+    const seoul = editionPrompt("3157", "main")!;
+    expect(seoul).toContain("plain white leather with no print or pattern at all");
+    expect(seoul).not.toContain("diamond");
+    expect(editionPrompt("0550", "main")).toContain("leather with no print or pattern at all");
+  });
+
   test("a filter button turns on and off without touching the others, and Clear turns all off", () => {
     expect(toggle([1], 4)).toEqual([1, 4]);
     expect(toggle([1, 4], 1)).toEqual([4]);
@@ -228,7 +246,7 @@ describe("Seoul in every pattern", () => {
     const family = patternFamily("3127")!;
     expect(family).toEqual(["3107", "3117", "3127", "3137", "3147", "3157", "3167", "3177", "3187", "3197"]);
     expect(family.map((id) => decode(id)!.pattern)).toEqual([
-      "Stripes", "Dots", "Topography", "Waves", "Grid", "Diamonds", "Splatter", "City noise", "Check", "Gradient",
+      "Stripes", "Dots", "Topography", "Waves", "Grid", "Plain", "Splatter", "City noise", "Check", "Gradient",
     ]);
     expect(patternFamily("3147")).toEqual(family);
     expect(patternFamily("3126")).toBeNull();
