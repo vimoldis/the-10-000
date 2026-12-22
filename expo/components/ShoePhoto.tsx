@@ -20,10 +20,12 @@ type Props = {
   regenerable?: boolean;
   /** No frame of its own: for a photo that sits inside a frame the caller draws. */
   bare?: boolean;
+  /** How long one photo fades into the next when the edition changes, in ms. */
+  fade?: number;
 };
 
 /** The edition's ivory photo at 4:3, framed like an artwork on the black page (soft corners, no shadow), or a quiet "Coming soon" plate for an edition that is not open yet. */
-export function ShoePhoto({ id, size = "full", closeUp, regenerable, bare }: Props) {
+export function ShoePhoto({ id, size = "full", closeUp, regenerable, bare, fade = 150 }: Props) {
   const shoe = id ? decode(id) : null;
   const kind = closeUp ?? "main";
   // The stored photo, else the built-in file; nothing while this photo is not made yet.
@@ -72,7 +74,7 @@ export function ShoePhoto({ id, size = "full", closeUp, regenerable, bare }: Pro
         className={cn("w-full overflow-hidden bg-card", !bare && (size === "thumb" || closeUp ? "rounded-control" : "rounded-card"))}
         style={{ aspectRatio: 4 / 3 }}
       >
-        <Image source={source} contentFit="cover" transition={150} accessibilityLabel={label} style={{ width: "100%", height: "100%" }} />
+        <Image source={source} contentFit="cover" transition={fade} accessibilityLabel={label} style={{ width: "100%", height: "100%" }} />
       </View>
       {regenerable && owner ? (
         <Pressable

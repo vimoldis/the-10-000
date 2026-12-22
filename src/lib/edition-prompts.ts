@@ -61,6 +61,28 @@ const NEGATIVE =
   "No adidas elements, no three stripes, no trefoil, no shell toe, no people, no hands, no extra shoes, no extra logos, no flags, no numbers, no warped shape, no misspelled text.";
 const GROUND = "plain ivory studio background (#F6F1E7), soft shadow";
 
+// Seoul in every pattern: the owner's own words (22 Dec 2026) for the jade pattern printed on the white overlays.
+// Each is #3127 with only that pattern changed, and has a main photo only; #3127 itself is the Topography one.
+const SEOUL_PATTERNS: Record<string, string> = {
+  "3107": "thin parallel jade stripes",
+  "3117": "small jade dots",
+  "3137": "parallel jade wavy lines",
+  "3147": "thin jade square grid lines",
+  "3157": "small solid jade diamond shapes",
+  "3167": "jade paint-splatter dots of different sizes",
+  "3177": "tiny jade vertical bars of different heights, like a city skyline",
+  "3187": "a small jade-and-white checkerboard",
+  "3197": "a smooth fade from white to jade across the overlays",
+};
+
+/** The Seoul pattern editions other than #3127, in pattern order. */
+export const SEOUL_PATTERN_IDS: readonly string[] = Object.keys(SEOUL_PATTERNS).sort();
+
+/** Whether this is one of the Seoul pattern editions, which are #3127 with another pattern and a main photo only. */
+export function isPatternEdition(id: string): boolean {
+  return Object.hasOwn(SEOUL_PATTERNS, id);
+}
+
 // The owner's own hero editions, by capital code.
 const OWN_HEROES: Record<string, string> = { "31": "3127", "29": "2913", "00": "0040", "70": "7085", "82": "8268" };
 
@@ -157,11 +179,22 @@ export function isOwnHero(id: string): boolean {
 }
 
 export function canRegenerateEdition(id: string): boolean {
-  return editionOf(id) !== null;
+  return editionOf(id) !== null || isPatternEdition(id);
 }
 
 /** The photo request for one image of one edition, or null for an ID that is not a capital's hero edition. */
 export function editionPrompt(id: string, kind: PhotoKind): string | null {
+  const pattern = SEOUL_PATTERNS[id];
+  if (pattern) {
+    if (kind !== "main") return null;
+    return [
+      "Edit the reference photo of this Nike Air Force 1 Low and keep everything in it exactly as it is:",
+      "the jade green (#4FA38A) mesh base panels, the white leather overlays, the heel tab embroidered with '서울', the magpie embroidery, the metal lace tag engraved 'SEOUL',",
+      `the ${GROUND}, the same camera angle, framing and lighting.`,
+      `Change only the jade green pattern printed on the white leather overlays (toe cap, eyestay and heel counter): in place of the topographic contour lines, the overlays carry ${pattern}.`,
+      `Sharp focus, high detail, 4:3. ${NEGATIVE}`,
+    ].join(" ");
+  }
   const e = editionOf(id);
   if (!e) return null;
   if (kind === "main") {

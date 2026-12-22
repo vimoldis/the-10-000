@@ -1,6 +1,6 @@
 import { editImage } from "@lovable.dev/ai-gateway";
 
-import { editionPrompt, isOwnHero, type PhotoKind } from "./edition-prompts";
+import { editionPrompt, isOwnHero, isPatternEdition, type PhotoKind } from "./edition-prompts";
 
 // Makes and stores the editions' photos. Nothing here runs for a visitor: only the owner's Regenerate and the
 // one-off script that filled the set (scripts/generate-hero-photos.ts) call makePhoto.
@@ -36,6 +36,7 @@ export async function storedPhotos(editionId?: string): Promise<PhotoRow[]> {
  * Makes one photo of one hero edition and saves it at once: the file to storage, then its row.
  * Every photo is made from a reference so the set stays one shoe seen one way: a close-up from the edition's
  * own main photo, a first main photo from one of the owner's five with the same base (white or accent).
+ * Each call is one paid request: the callers decide whether a photo is needed, this never checks.
  */
 export async function makePhoto(editionId: string, kind: PhotoKind): Promise<PhotoRow> {
   const prompt = editionPrompt(editionId, kind);
@@ -51,7 +52,9 @@ export async function makePhoto(editionId: string, kind: PhotoKind): Promise<Pho
   const builtIn = isOwnHero(editionId) ? `base/${editionId}-main.jpg` : null;
   if (kind !== "main" && !current && !builtIn) throw new PhotoError(409, "The main photo comes first");
   const style = Number(editionId[3]) % 2 === 1 ? "base/3127-main.jpg" : "base/0040-main.jpg";
-  const reference = await db.storage.from(BUCKET).download(current?.path ?? builtIn ?? style);
+  // A Seoul pattern edition is always made from #3127 itself, so only the pattern differs.
+  const from = isPatternEdition(editionId) ? "base/3127-main.jpg" : (current?.path ?? builtIn ?? style);
+  const reference = await db.storage.from(BUCKET).download(from);
   if (reference.error || !reference.data) throw new PhotoError(500, "The reference photo is missing");
 
   const result = await editImage({

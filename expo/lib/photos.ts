@@ -5,7 +5,7 @@
 import { useSyncExternalStore } from "react";
 
 import { getEditionPhotos } from "./api.gen";
-import { closeUpTitles, RELEASED } from "./shoe";
+import { closeUpTitles, patternFamily, RELEASED } from "./shoe";
 
 export type PhotoKind = "main" | "heel-tab" | "symbol" | "lace-tag";
 export const CLOSE_UPS = ["heel-tab", "symbol", "lace-tag"] as const;
@@ -100,8 +100,9 @@ export function useAvailable(): readonly string[] {
 /** The editions that ship inside the app and are open before anything is read. */
 export const BUILT_IN: readonly string[] = available;
 
+/** Whether an edition can be opened: a hero edition with its main photo, or a pattern edition whose photo is stored. */
 export function isAvailable(id: string): boolean {
-  return available.includes(id);
+  return available.includes(id) || (patternFamily(id) !== null && stored[`${id}/main`] !== undefined);
 }
 
 /** Another open edition than the ones given, or null when there is none. */

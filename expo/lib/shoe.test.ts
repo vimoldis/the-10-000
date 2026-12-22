@@ -4,10 +4,10 @@ import { closeUpPrompts, photoPrompt, tongueLabel } from "./photo-prompt";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
-import { heroIdOf as serverHeroIdOf } from "../../src/lib/edition-prompts";
+import { editionPrompt, SEOUL_PATTERN_IDS, heroIdOf as serverHeroIdOf } from "../../src/lib/edition-prompts";
 import { HERO_CAPITALS } from "../../src/lib/hero-capitals";
 import { clearFilters, getFilters, setFilters, toggle } from "./filters";
-import { RELEASED, CAPITALS, cleanId, closeUpTitles, decode, editionsOf, findCapitals, heroIdOf, LOCAL_NAME_NOTE, randomId, REGIONS, withCapital } from "./shoe";
+import { patternFamily, RELEASED, CAPITALS, cleanId, closeUpTitles, decode, editionsOf, findCapitals, heroIdOf, LOCAL_NAME_NOTE, randomId, REGIONS, withCapital } from "./shoe";
 
 describe("ID rule ABCD", () => {
   test("AB = capital, C = pattern, D = colourway", () => {
@@ -220,5 +220,37 @@ describe("the server describes the same capitals", () => {
       })),
     );
     for (const c of CAPITALS) expect(serverHeroIdOf(c.code)).toBe(heroIdOf(c.code));
+  });
+});
+
+describe("Seoul in every pattern", () => {
+  test("the passport offers ten patterns, #3127 Topography among them, and nothing else is a family", () => {
+    const family = patternFamily("3127")!;
+    expect(family).toEqual(["3107", "3117", "3127", "3137", "3147", "3157", "3167", "3177", "3187", "3197"]);
+    expect(family.map((id) => decode(id)!.pattern)).toEqual([
+      "Stripes", "Dots", "Topography", "Waves", "Grid", "Diamonds", "Splatter", "City noise", "Check", "Gradient",
+    ]);
+    expect(patternFamily("3147")).toEqual(family);
+    expect(patternFamily("3126")).toBeNull();
+    expect(patternFamily("2913")).toBeNull();
+  });
+
+  test("a pattern changes only the pattern and the story, never the name, material or base", () => {
+    const hero = decode("3127")!;
+    for (const id of patternFamily("3127")!) {
+      const shoe = decode(id)!;
+      expect(shoe.name).toBe("Seoul Magpie");
+      expect(shoe.material).toBe(hero.material);
+      expect(shoe.base).toBe(hero.base);
+    }
+    expect(decode("3147")!.story).not.toBe(hero.story);
+  });
+
+  test("the nine new ones are photographed from the owner's words, main photo only", () => {
+    expect([...SEOUL_PATTERN_IDS, "3127"].sort()).toEqual([...patternFamily("3127")!]);
+    expect(editionPrompt("3147", "main")).toContain("thin jade square grid lines");
+    expect(editionPrompt("3177", "main")).toContain("tiny jade vertical bars of different heights, like a city skyline");
+    expect(editionPrompt("3147", "heel-tab")).toBeNull();
+    expect(editionPrompt("3126", "main")).toBeNull();
   });
 });

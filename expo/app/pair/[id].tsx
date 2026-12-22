@@ -1,6 +1,7 @@
 import * as Linking from "expo-linking";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
+import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -15,8 +16,10 @@ import { success } from "@/lib/haptics";
 import { readable, useWide } from "@/lib/layout";
 import { getMyPair, setMyPair, useMyPair } from "@/lib/pairs";
 import { isSignedIn } from "@/lib/account";
-import { CLOSE_UPS, closeUpTitles, useAvailable } from "@/lib/photos";
-import { decode } from "@/lib/shoe";
+import { CLOSE_UPS, closeUpTitles, isAvailable, useAvailable } from "@/lib/photos";
+import { decode, heroIdOf, PATTERNS, patternFamily } from "@/lib/shoe";
+import { tick } from "@/lib/haptics";
+import { cn } from "@/lib/utils";
 import { SHARE_LABEL, shareLink } from "@/lib/share-link";
 import { useToastClearance } from "@/lib/toast-clearance";
 import { symbolProps } from "@/lib/symbols";
@@ -32,9 +35,16 @@ export default function PassportScreen() {
   const toast = useToast();
   const params = useLocalSearchParams<{ id: string }>();
   const raw = String(params.id ?? "");
-  const shoe = decode(raw);
+  const asked = decode(raw);
   const myPair = useMyPair();
-  const open = useAvailable().includes(shoe?.id ?? "");
+  // One shoe in every pattern shares a passport: the capital's hero edition carries the close-ups,
+  // and the pattern picked in the row decides the main photo, the icon, the pattern name and the story.
+  const family = asked ? patternFamily(asked.id) : null;
+  const heroId = asked && family ? heroIdOf(asked.capital.code) : (asked?.id ?? "");
+  const [picked, setPicked] = useState<string | null>(null);
+  const open = useAvailable().includes(heroId);
+  const wanted = picked ?? asked?.id ?? "";
+  const shoe = asked ? decode(isAvailable(wanted) ? wanted : heroId) : null;
 
   if (!shoe) {
     return (
@@ -114,9 +124,32 @@ export default function PassportScreen() {
     </View>
   );
 
+  const patterns = family ? (
+    <View className="mt-group">
+      <View className="flex-row items-center justify-between gap-inset">
+        <Label>Patterns</Label>
+        <Label className="text-foreground">{shoe.pattern}</Label>
+      </View>
+      {wide ? (
+        <View className="mt-item flex-row flex-wrap gap-stack">
+          {family.map((id, index) => (
+            <PatternThumb key={id} id={id} index={index} selected={id === shoe.id} onPress={() => setPicked(id)} />
+          ))}
+        </View>
+      ) : (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-margin mt-item" contentContainerStyle={{ gap: 8, paddingHorizontal: 20 }}>
+          {family.map((id, index) => (
+            <PatternThumb key={id} id={id} index={index} selected={id === shoe.id} onPress={() => setPicked(id)} />
+          ))}
+        </ScrollView>
+      )}
+    </View>
+  ) : null;
+
+  // The close-ups are the hero edition's own: the heel tab, embroidery and lace tag are the same in every pattern.
   const closeUps = CLOSE_UPS.map((key) => (
     <View key={key} className={wide ? "flex-1" : "mt-inset"}>
-      <ShoePhoto id={shoe.id} closeUp={key} regenerable />
+      <ShoePhoto id={heroId} closeUp={key} regenerable />
       <Label className="mt-stack">{titles[key]}</Label>
     </View>
   ));
@@ -149,7 +182,8 @@ export default function PassportScreen() {
         <TopNav />
         <View className="mt-group w-full max-w-[1280px] flex-row gap-pause self-center">
           <View className="flex-[1.4]">
-            <ShoePhoto id={shoe.id} regenerable />
+            <ShoePhoto id={shoe.id} regenerable fade={450} />
+            {patterns}
             <Label className="mt-group">Details</Label>
             <View className="mt-item flex-row gap-item">{closeUps}</View>
           </View>
@@ -176,8 +210,9 @@ export default function PassportScreen() {
       >
         {heading}
         <View className="mt-inset">
-          <ShoePhoto id={shoe.id} regenerable />
+          <ShoePhoto id={shoe.id} regenerable fade={450} />
         </View>
+        {patterns}
         <View className="mt-inset">{facts}</View>
 
         <Label className="mt-group">Details</Label>
@@ -195,5 +230,30 @@ export default function PassportScreen() {
         {isMine ? <View className="flex-[1.4]">{mine}</View> : <Btn label="Pick this pair" variant="solid" onPress={pick} className="flex-[1.4]" />}
       </View>
     </View>
+  );
+}
+
+/** One pattern of the shoe as a small photo. The one shown has an ivory outline; one without a photo yet waits, dimmed. */
+function PatternThumb({ id, index, selected, onPress }: { id: string; index: number; selected: boolean; onPress: () => void }) {
+  const ready = isAvailable(id);
+  const name = PATTERNS[index] ?? "";
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={ready ? `${name} pattern` : `${name} pattern, coming soon`}
+      accessibilityState={{ selected, disabled: !ready }}
+      disabled={!ready}
+      onPress={() => {
+        tick();
+        onPress();
+      }}
+      className={cn("w-[76px] rounded-card border p-[3px] active:opacity-70", selected ? "border-foreground" : "border-transparent")}
+    >
+      {ready ? (
+        <ShoePhoto id={id} size="thumb" />
+      ) : (
+        <View className="w-full rounded-control border-hairline border-foreground/15 bg-card" style={{ aspectRatio: 4 / 3 }} />
+      )}
+    </Pressable>
   );
 }

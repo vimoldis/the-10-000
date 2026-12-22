@@ -70,6 +70,14 @@ export function heroIdOf(code: string): string {
   return OWN_HEROES[code] ?? `${code}${code[1]}${code[0]}`;
 }
 
+// Seoul comes in all ten patterns: the hero #3127 (Topography) and nine more that differ from it only in the pattern.
+const SEOUL_PATTERNS: readonly string[] = PATTERNS.map((_, pattern) => `31${pattern}7`);
+
+/** The editions that are one shoe in every pattern, in pattern order, when this ID is one of them; otherwise null. */
+export function patternFamily(id: string): readonly string[] | null {
+  return SEOUL_PATTERNS.includes(id) ? SEOUL_PATTERNS : null;
+}
+
 const byName = (a: Capital, b: Capital) => a.name.localeCompare(b.name, "en");
 
 /** Every capital, A to Z by capital name: the order of every list of capitals. */
