@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Btn } from "@/components/Btn";
 import { Dropdown } from "@/components/Dropdown";
+import { LimeFill, LimeIcon, useLime } from "@/components/Lime";
 import { TopNav, useBottomClearance } from "@/components/TopNav";
 import { Label, Rule, Serif } from "@/components/Type";
 import { Input } from "@/components/ui/Input";
@@ -29,6 +30,7 @@ export default function FindScreen() {
   const insets = useSafeAreaInsets();
   const clearance = useBottomClearance();
   const colors = useThemeColors();
+  const lime = useLime();
   const router = useRouter();
   const wide = useWide();
   const filters = useFilters();
@@ -116,11 +118,13 @@ export default function FindScreen() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Back to top"
+          {...lime.handlers}
           onPress={() => listRef.current?.scrollToOffset({ offset: 0, animated: true })}
-          className="absolute min-h-[44px] min-w-[44px] items-center justify-center rounded-full border-hairline border-foreground/30 bg-background active:opacity-60"
+          className="absolute min-h-[44px] min-w-[44px] items-center justify-center rounded-full border-hairline border-foreground/30 bg-background"
           style={{ right: 20, bottom: 16 + clearance }}
         >
-          <SymbolView {...symbolProps("arrow.up")} size={22} tintColor={colors.foreground} />
+          <LimeFill progress={lime.progress} />
+          <LimeIcon name="arrow.up" size={22} progress={lime.progress} />
         </Pressable>
       ) : undefined}
     </View>

@@ -4,8 +4,8 @@ import { cn } from "@/lib/utils";
 
 type BtnProps = Omit<PressableProps, "children"> & {
   label: string;
-  /** solid: the one primary action on a screen, in ivory. line: every other action, a thin outline. */
-  variant?: "solid" | "line";
+  /** solid: the one primary action on a screen, in ivory. line: every other action, a thin outline. lime: "Choose editions". */
+  variant?: "solid" | "line" | "lime";
   className?: string;
   /** Extra classes for the label, e.g. to keep a handle in lower case. */
   labelClassName?: string;
@@ -14,11 +14,13 @@ type BtnProps = Omit<PressableProps, "children"> & {
 const shell = {
   solid: "bg-foreground active:opacity-80",
   line: "border-hairline border-foreground/50 active:bg-secondary",
+  lime: "border-hairline border-accent bg-accent active:opacity-80",
 };
 
 const label = {
   solid: "text-background",
   line: "text-foreground",
+  lime: "text-accent-foreground",
 };
 
 export function Btn({ label: text, variant = "line", className, labelClassName, disabled, ...props }: BtnProps) {

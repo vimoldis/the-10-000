@@ -1,20 +1,19 @@
 import { useRouter } from "expo-router";
-import { useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, { interpolateColor, useAnimatedStyle } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { LimeFill, useLime } from "@/components/Lime";
 import { Logo } from "@/components/Logo";
 import { SHOE_BOX, ShoeOutline } from "@/components/ShoeOutline";
 import { showHomeEdition } from "@/lib/home-slide";
-import { useReduceMotion } from "@/lib/motion";
 import { useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 // On a wide screen the shoe stops growing here, so the button stays in view.
 const WIDEST_SHOE = 880;
 // Where the three lines sit inside the shoe, in the drawing's own units, so they scale with it.
-const LINES = { left: 196, top: 63, serif: 23, black: 18.5, lineHeight: 23.5 };
+const LINES = { left: 548, top: 254, serif: 64, black: 51, lineHeight: 65 };
 
 /** The opening page: the first thing shown when the app starts. One button leads on to the editions. */
 export default function WelcomeScreen() {
@@ -22,6 +21,11 @@ export default function WelcomeScreen() {
   const router = useRouter();
   const { width } = useWindowDimensions();
   const shoeWidth = Math.min(width, WIDEST_SHOE);
+  // The shoe and the button both lead to the editions, on Seoul.
+  const open = () => {
+    showHomeEdition();
+    router.replace("/");
+  };
 
   return (
     <ScrollView
@@ -33,23 +37,14 @@ export default function WelcomeScreen() {
         STUDENT CONCEPT · AIR FORCE 1
       </Text>
 
-      <Shoe width={shoeWidth} />
+      <Shoe width={shoeWidth} onOpen={open} />
 
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => {
-          showHomeEdition();
-          router.replace("/");
-        }}
-        className="mt-group min-h-[48px] items-center justify-center rounded-full border border-foreground px-[28px] active:bg-secondary"
-      >
-        <Text className="font-display-black text-[13px] leading-[18px] tracking-[1px] text-foreground">FIND YOUR CAPITAL →</Text>
-      </Pressable>
+      <FindButton onOpen={open} />
 
       <View className="mt-pause w-full max-w-[460px] px-margin">
-        <Text className="text-center font-archivo text-[13px] leading-[21px] text-[#CFC9BD]">
-          Each pair carries a capital, its symbol and its own story. Put two side by side: you can tell them apart, and it is
-          still the same Air Force 1.
+        <Text className="text-center font-archivo text-[14px] leading-[22.4px] tracking-[2px] text-[#CFC9BD]">
+          EACH PAIR CARRIES A CAPITAL, ITS SYMBOL AND ITS OWN STORY. PUT TWO SIDE BY SIDE: YOU CAN TELL THEM APART, AND IT IS
+          STILL THE SAME AIR FORCE 1.
         </Text>
         <Text className="mt-group text-center font-instrument-italic text-[24px] leading-[32px] text-foreground">
           AI drafts. Rules decide.{" "}
@@ -63,45 +58,51 @@ export default function WelcomeScreen() {
   );
 }
 
-/** The outline shoe with its three lines. Under the cursor, or after a tap, it fills with lime and the lines turn black. */
-function Shoe({ width }: { width: number }) {
+/** The outline shoe with its three lines. Under the cursor or a finger it fills with lime, and it opens the editions. */
+function Shoe({ width, onOpen }: { width: number; onOpen: () => void }) {
   const colors = useThemeColors();
-  const reduceMotion = useReduceMotion();
-  const [filled, setFilled] = useState(false);
-  const hovering = useRef(false);
-  const fill = useSharedValue(0);
-  useEffect(() => {
-    fill.value = withTiming(filled ? 1 : 0, { duration: reduceMotion ? 0 : 350, easing: Easing.inOut(Easing.quad) });
-  }, [filled, reduceMotion, fill]);
-  const filledStyle = useAnimatedStyle(() => ({ opacity: fill.value }));
+  const lime = useLime();
+  const filledStyle = useAnimatedStyle(() => ({ opacity: lime.progress.value }));
   const height = (SHOE_BOX.height * width) / SHOE_BOX.width;
 
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel="One shoe. 100 capitals. 10,000 identities."
-      accessibilityState={{ selected: filled }}
-      onHoverIn={() => {
-        hovering.current = true;
-        setFilled(true);
-      }}
-      onHoverOut={() => {
-        hovering.current = false;
-        setFilled(false);
-      }}
-      // A finger has no cursor: a tap fills the shoe, and another tap empties it.
-      onPress={() => {
-        if (!hovering.current) setFilled((now) => !now);
-      }}
+      {...lime.handlers}
+      onPress={() => lime.afterLime(onOpen)}
       className="mt-group"
       style={{ width, height }}
     >
-      <ShoeOutline width={width} stroke={colors.foreground} fill="none" sole={colors.foreground} />
+      <ShoeOutline width={width} stroke={colors.foreground} fill="none" inner={colors.foreground} innerOpacity={0.4} />
       <Lines width={width} filled={false} />
       <Animated.View aria-hidden pointerEvents="none" testID="shoe-filled" style={[StyleSheet.absoluteFill, filledStyle]}>
-        <ShoeOutline width={width} stroke={colors.accent} fill={colors.accent} sole={colors.background} />
+        <ShoeOutline width={width} stroke={colors.accent} fill={colors.accent} inner={colors.background} innerOpacity={1} />
         <Lines width={width} filled />
       </Animated.View>
+    </Pressable>
+  );
+}
+
+/** The one button: an ivory outline that turns lime with black text under the cursor or a finger. */
+function FindButton({ onOpen }: { onOpen: () => void }) {
+  const colors = useThemeColors();
+  const lime = useLime();
+  const textStyle = useAnimatedStyle(() => ({
+    color: interpolateColor(lime.progress.value, [0, 1], [colors.foreground, colors.accentForeground]),
+  }));
+  return (
+    <Pressable
+      accessibilityRole="button"
+      {...lime.handlers}
+      onPress={() => lime.afterLime(onOpen)}
+      className="mt-group min-h-[48px] items-center justify-center rounded-full border border-foreground px-[28px]"
+    >
+      <LimeFill progress={lime.progress} />
+      {/* Set in style: an animated text does not take the font from a class. */}
+      <Animated.Text style={[{ fontFamily: "ArchivoBlack_400Regular", fontSize: 13, lineHeight: 18, letterSpacing: 1 }, textStyle]}>
+        FIND YOUR CAPITAL →
+      </Animated.Text>
     </Pressable>
   );
 }

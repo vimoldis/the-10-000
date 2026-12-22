@@ -59,7 +59,7 @@ export default function PassportScreen() {
           </Text>
           <Btn
             label="Choose editions"
-            variant="solid"
+            variant="lime"
             className="mt-group self-start"
             onPress={() => router.replace(`/capital/${shoe.capital.code}?edition=${shoe.id}`)}
           />
@@ -160,7 +160,7 @@ export default function PassportScreen() {
             <View className="mt-group">{facts}</View>
             <View className="mt-group flex-row items-center gap-item">
               {isMine ? <View className="flex-1">{mine}</View> : <Btn label="Pick this pair" variant="solid" onPress={pick} className="flex-1" />}
-              <Btn label="Choose editions" onPress={choose} className="flex-1" />
+              <Btn label="Choose editions" variant="lime" onPress={choose} className="flex-1" />
             </View>
           </View>
         </View>
@@ -190,7 +190,7 @@ export default function PassportScreen() {
         className="flex-row items-center gap-item bg-background px-margin pt-item"
         style={{ ...readable, paddingBottom: Math.max(insets.bottom, 12) }}
       >
-        <Btn label="Choose editions" onPress={choose} className="flex-1" />
+        <Btn label="Choose editions" variant="lime" onPress={choose} className="flex-1" />
         {isMine ? <View className="flex-1">{mine}</View> : <Btn label="Pick this pair" variant="solid" onPress={pick} className="flex-1" />}
       </View>
     </View>

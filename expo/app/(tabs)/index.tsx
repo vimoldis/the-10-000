@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Btn } from "@/components/Btn";
 import { MaterialIcon, PatternIcon } from "@/components/EditionIcons";
+import { LimeFill, LimeIcon, useLime } from "@/components/Lime";
 import { hasEntered, HOME_EDITION, useHomeRequests } from "@/lib/home-slide";
 import { ShoePhoto } from "@/components/ShoePhoto";
 import { TopNav, useBottomClearance } from "@/components/TopNav";
@@ -300,15 +301,17 @@ function SlidePhoto({ id, active, first }: { id: string; active: boolean; first:
 }
 
 function Arrow({ name, label, onPress }: { name: "arrow.left" | "arrow.right"; label: string; onPress: () => void }) {
-  const colors = useThemeColors();
+  const lime = useLime();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
+      {...lime.handlers}
       onPress={onPress}
-      className="h-[44px] w-[44px] items-center justify-center rounded-full border-hairline border-foreground/40 active:bg-secondary"
+      className="h-[44px] w-[44px] items-center justify-center rounded-full border-hairline border-foreground/40"
     >
-      <SymbolView {...symbolProps(name)} size={18} tintColor={colors.foreground} />
+      <LimeFill progress={lime.progress} />
+      <LimeIcon name={name} size={18} progress={lime.progress} />
     </Pressable>
   );
 }
