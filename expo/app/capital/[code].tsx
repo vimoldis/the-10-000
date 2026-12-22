@@ -99,7 +99,7 @@ export default function CapitalScreen() {
                 <EditionIcons shoe={shoe} size={18} />
               </View>
               <Text className="mt-inline font-archivo text-[13px] leading-[18px] text-muted-foreground">
-                {shoe.pattern}, {shoe.material}
+                {shoe.pattern}, {shoe.material}, {shoe.accentBase ? "accent base" : "white base"}
               </Text>
             </View>
           );
@@ -117,7 +117,7 @@ export default function CapitalScreen() {
               <EditionIcons shoe={shoe} size={18} />
             </View>
             <Text className="mt-inline font-archivo text-[13px] leading-[18px] text-foreground">
-              {shoe.pattern}, {shoe.material}
+              {shoe.pattern}, {shoe.material}, {shoe.accentBase ? "accent base" : "white base"}
             </Text>
           </Pressable>
         );
