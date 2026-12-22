@@ -11,19 +11,15 @@ export function Chip({
   label,
   selected,
   onPress,
-  disabled = false,
 }: {
   label: string;
   selected: boolean;
   onPress: () => void;
-  /** Dimmed and not tappable: this choice has nothing to show yet. */
-  disabled?: boolean;
 }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ selected, disabled }}
-      disabled={disabled}
+      accessibilityState={{ selected }}
       onPress={() => {
         tick();
         onPress();
@@ -31,7 +27,6 @@ export function Chip({
       className={cn(
         "min-h-[44px] items-center justify-center rounded-full border-hairline px-inset",
         selected ? "border-highlight bg-highlight active:opacity-80" : "border-foreground active:bg-secondary",
-        disabled && "opacity-30",
       )}
     >
       <Text className={cn("font-archivo text-[14px] leading-[20px]", selected ? "text-highlight-foreground" : "text-foreground")}>

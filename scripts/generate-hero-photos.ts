@@ -1,6 +1,6 @@
 // One-off, run by hand from the project root: `bun scripts/generate-hero-photos.ts --max <photos> [seoul] [region…]`.
 // Fills the fixed photo set, in this order: the Seoul pattern editions' main photos, the Seoul material editions (main photo,
-// then its three close-ups), then the hero editions that
+// then its three close-ups), the other 81 Seoul editions' main photos, then the hero editions that
 // are missing close-ups, then every other capital's hero edition (main photo, then its three close-ups) region by region.
 // It can only spend what --max allows, and it guards the spend three ways:
 // - a photo that is already saved is never made again: storage is asked again right before each request;
@@ -9,7 +9,7 @@
 // An edition is only started when the allowance covers all of its missing photos, so no set is left half-made.
 // The app never runs this.
 
-import { HERO_IDS, isOwnHero, SEOUL_MATERIAL_IDS, SEOUL_PATTERN_IDS, type PhotoKind } from "../src/lib/edition-prompts";
+import { HERO_IDS, isOwnHero, SEOUL_COMBO_IDS, SEOUL_MATERIAL_IDS, SEOUL_PATTERN_IDS, type PhotoKind } from "../src/lib/edition-prompts";
 import { makePhoto, storedPhotos } from "../src/lib/photo-maker.server";
 
 const KINDS: PhotoKind[] = ["main", "heel-tab", "symbol", "lace-tag"];
@@ -31,6 +31,7 @@ const started = heroes.filter((id) => have.has(`${id}/main`));
 const jobs: { id: string; kinds: PhotoKind[] }[] = [
   ...(wants("seoul") ? SEOUL_PATTERN_IDS.map((id) => ({ id, kinds: ["main"] as PhotoKind[] })) : []),
   ...(wants("seoul") ? SEOUL_MATERIAL_IDS.map((id) => ({ id, kinds: KINDS })) : []),
+  ...(wants("seoul") ? SEOUL_COMBO_IDS.map((id) => ({ id, kinds: ["main"] as PhotoKind[] })) : []),
   ...[...started, ...heroes.filter((id) => !started.includes(id))].map((id) => ({ id, kinds: KINDS })),
 ].filter((job) => missing(job.id, job.kinds).length > 0);
 
@@ -81,4 +82,4 @@ const closeUps = SEOUL_MATERIAL_IDS.flatMap((id) => KINDS.slice(1).filter((kind)
 const skipped = jobs.flatMap((job) => missing(job.id, job.kinds).map((kind) => `${job.id} ${kind}`));
 if (skipped.length) console.log(`not made: ${skipped.join(", ")}`);
 const full = HERO_IDS.filter((id) => !isOwnHero(id) && missing(id, KINDS).length === 0).length;
-console.log(`done${stopped ? ` (stopped: ${stopped})` : ""}: made ${made}; Seoul patterns ${seoul} of ${SEOUL_PATTERN_IDS.length}; Seoul materials ${materials} of ${SEOUL_MATERIAL_IDS.length}, their close-ups ${closeUps} of ${SEOUL_MATERIAL_IDS.length * 3}; new hero sets ${full} of ${HERO_IDS.length - 5}`);
+console.log(`done${stopped ? ` (stopped: ${stopped})` : ""}: made ${made}; Seoul patterns ${seoul} of ${SEOUL_PATTERN_IDS.length}; Seoul materials ${materials} of ${SEOUL_MATERIAL_IDS.length}, their close-ups ${closeUps} of ${SEOUL_MATERIAL_IDS.length * 3}; other Seoul editions ${SEOUL_COMBO_IDS.filter((id) => have.has(`${id}/main`)).length} of ${SEOUL_COMBO_IDS.length}; new hero sets ${full} of ${HERO_IDS.length - 5}`);

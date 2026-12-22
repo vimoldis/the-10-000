@@ -4,10 +4,10 @@ import { closeUpPrompts, photoPrompt, tongueLabel } from "./photo-prompt";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
-import { editionPrompt, SEOUL_MATERIAL_IDS, SEOUL_PATTERN_IDS, heroIdOf as serverHeroIdOf } from "../../src/lib/edition-prompts";
+import { editionPrompt, SEOUL_COMBO_IDS, SEOUL_MATERIAL_IDS, SEOUL_PATTERN_IDS, seoulReferenceId, heroIdOf as serverHeroIdOf } from "../../src/lib/edition-prompts";
 import { HERO_CAPITALS } from "../../src/lib/hero-capitals";
 import { choose, clearFilters, getFilters, setFilters } from "./filters";
-import { leadsToPhoto, limitsChoices, materialFamily, patternFamily, RELEASED, CAPITALS, cleanId, closeUpTitles, decode, chosenEdition, closestEdition, findCapitals, heroIdOf, LOCAL_NAME_NOTE, randomId, REGIONS, withCapital, WORLD_PARTS } from "./shoe";
+import { RELEASED, CAPITALS, cleanId, closeUpTitles, decode, chosenEdition, closestEdition, findCapitals, heroIdOf, LOCAL_NAME_NOTE, randomId, REGIONS, withCapital, WORLD_PARTS } from "./shoe";
 
 describe("ID rule ABCD", () => {
   test("AB = capital, C = pattern, D = colourway", () => {
@@ -276,21 +276,16 @@ describe("the server describes the same capitals", () => {
   });
 });
 
-describe("Seoul in every pattern", () => {
-  test("the passport offers ten patterns, #3127 Topography among them, and nothing else is a family", () => {
-    const family = patternFamily("3127")!;
-    expect(family).toEqual(["3107", "3117", "3127", "3137", "3147", "3157", "3167", "3177", "3187", "3197"]);
-    expect(family.map((id) => decode(id)!.pattern)).toEqual([
-      "Stripes", "Dots", "Topography", "Waves", "Grid", "Plain", "Splatter", "City noise", "Check", "Gradient",
-    ]);
-    expect(patternFamily("3147")).toEqual(family);
-    expect(patternFamily("3126")).toBeNull();
-    expect(patternFamily("2913")).toBeNull();
-  });
+describe("Seoul in every pattern, material and colour placement", () => {
+  const none = { patterns: [], materials: [], bases: [] } as const;
+  const TEN = ["3107", "3117", "3127", "3137", "3147", "3157", "3167", "3177", "3187", "3197"];
 
   test("a pattern changes only the pattern and the story, never the name, material or base", () => {
     const hero = decode("3127")!;
-    for (const id of patternFamily("3127")!) {
+    expect(TEN.map((id) => decode(id)!.pattern)).toEqual([
+      "Stripes", "Dots", "Topography", "Waves", "Grid", "Plain", "Splatter", "City noise", "Check", "Gradient",
+    ]);
+    for (const id of TEN) {
       const shoe = decode(id)!;
       expect(shoe.name).toBe("Seoul Magpie");
       expect(shoe.material).toBe(hero.material);
@@ -299,19 +294,14 @@ describe("Seoul in every pattern", () => {
     expect(decode("3147")!.story).not.toBe(hero.story);
   });
 
-  test("the nine new ones are photographed from the owner's words, main photo only", () => {
-    expect([...SEOUL_PATTERN_IDS, "3127"].sort()).toEqual([...patternFamily("3127")!]);
+  test("the nine pattern editions are photographed from the owner's words, main photo only", () => {
+    expect([...SEOUL_PATTERN_IDS, "3127"].sort()).toEqual(TEN);
     expect(editionPrompt("3147", "main")).toContain("thin jade square grid lines");
     expect(editionPrompt("3177", "main")).toContain("tiny jade vertical bars of different heights, like a city skyline");
     expect(editionPrompt("3147", "heel-tab")).toBeNull();
   });
-});
 
-describe("Seoul's Topography in every material and colour placement", () => {
-  const seoul = [...SEOUL_PATTERN_IDS, ...SEOUL_MATERIAL_IDS, "3127"];
-  const none = { patterns: [], materials: [], bases: [] } as const;
-
-  test("each of the nine has three close-ups in its own material, with the labels of #3127's", () => {
+  test("each of the nine Topography editions has three close-ups in its own material, with the labels of #3127's", () => {
     for (const id of SEOUL_MATERIAL_IDS) {
       const heel = editionPrompt(id, "heel-tab")!;
       const magpie = editionPrompt(id, "symbol")!;
@@ -325,17 +315,13 @@ describe("Seoul's Topography in every material and colour placement", () => {
     expect(editionPrompt("3122", "heel-tab")).toContain("soft matte off-white suede with a visible nap");
     expect(editionPrompt("3129", "lace-tag")).toContain("jade-tinted reflective material with a subtle glossy sheen");
     expect(editionPrompt("3129", "lace-tag")).toContain("the Swoosh stay white leather");
-    // The pattern editions still have a main photo only.
-    expect(editionPrompt("3147", "heel-tab")).toBeNull();
   });
 
-  test("nine new editions beside #3127, photographed from the owner's words", () => {
+  test("nine Topography editions beside #3127, photographed from the owner's words", () => {
     expect(SEOUL_MATERIAL_IDS).toEqual(["3120", "3121", "3122", "3123", "3124", "3125", "3126", "3128", "3129"]);
-    expect([...SEOUL_MATERIAL_IDS, "3127"].sort()).toEqual([...materialFamily("3122")!]);
-    expect(materialFamily("3147")).toBeNull();
     const suede = editionPrompt("3122", "main")!;
     expect(suede).toContain("soft matte off-white suede with a visible nap");
-    expect(suede).toContain("the overlays (toe cap, eyestay and heel counter) and the Swoosh are jade green (#4FA38A)".replace("the overlays", "The overlays"));
+    expect(suede).toContain("The overlays (toe cap, eyestay and heel counter) and the Swoosh are jade green (#4FA38A)");
     const reflective = editionPrompt("3129", "main")!;
     expect(reflective).toContain("jade-tinted reflective material with a subtle glossy sheen");
     expect(reflective).toContain("the Swoosh stay white leather");
@@ -349,21 +335,43 @@ describe("Seoul's Topography in every material and colour placement", () => {
     expect(decode("3120")!.baseLabel).toBe("Colour on details");
   });
 
-  test("with Topography, every material and colour placement can be chosen", () => {
-    expect(limitsChoices("31")).toBe(true);
-    expect(limitsChoices("29")).toBe(false);
-    for (let material = 0; material < 5; material++) expect(leadsToPhoto("31", none, "materials", material, seoul)).toBe(true);
-    expect(leadsToPhoto("31", { ...none, materials: [1] }, "bases", "white", seoul)).toBe(true);
-    expect(leadsToPhoto("31", { ...none, patterns: [2], materials: [4] }, "bases", "accent", seoul)).toBe(true);
+  test("10 patterns x 5 materials x 2 colour placements = 100 editions, #3100 to #3199: 19 made before, 81 new", () => {
+    const all = [...SEOUL_COMBO_IDS, ...SEOUL_PATTERN_IDS, ...SEOUL_MATERIAL_IDS, "3127"].sort();
+    expect(SEOUL_COMBO_IDS).toHaveLength(81);
+    expect(all).toEqual(Array.from({ length: 100 }, (_, n) => `31${String(n).padStart(2, "0")}`));
+    expect(new Set(all).size).toBe(100);
   });
 
-  test("a choice that leads to no photo cannot be made: other patterns in other materials", () => {
-    // Grid exists in mesh with the colour on the body only.
-    expect(leadsToPhoto("31", none, "patterns", 4, seoul)).toBe(true);
-    expect(leadsToPhoto("31", { ...none, patterns: [4] }, "materials", 1, seoul)).toBe(false);
-    expect(leadsToPhoto("31", { ...none, patterns: [4] }, "bases", "white", seoul)).toBe(false);
-    expect(leadsToPhoto("31", { ...none, patterns: [4] }, "materials", 3, seoul)).toBe(true);
-    expect(leadsToPhoto("31", { ...none, materials: [1] }, "patterns", 4, seoul)).toBe(false);
-    expect(leadsToPhoto("31", { ...none, materials: [1] }, "patterns", 2, seoul)).toBe(true);
+  test("each of the 81 is the Topography edition of its material and placement with only the pattern changed, main photo only", () => {
+    for (const id of SEOUL_COMBO_IDS) {
+      expect(seoulReferenceId(id)).toBe(`312${id[3]}`);
+      expect(editionPrompt(id, "main")).toContain("'서울'");
+      expect(editionPrompt(id, "main")).toContain("'SEOUL'");
+      expect(editionPrompt(id, "heel-tab")).toBeNull();
+    }
+    expect(seoulReferenceId("3147")).toBeNull();
+    // Grid on suede, colour on body: her suede, her grid.
+    expect(editionPrompt("3143", "main")).toContain("soft matte jade green (#4FA38A) suede");
+    expect(editionPrompt("3143", "main")).toContain("thin jade square grid lines");
+    // Colour on details: jade overlays, so the print is white.
+    expect(editionPrompt("3110", "main")).toContain("smooth white leather with a slight sheen");
+    expect(editionPrompt("3110", "main")).toContain("small white dots");
+    // Plain = no print.
+    expect(editionPrompt("3158", "main")).toContain("with no print or pattern at all");
+  });
+
+  test("any combination of pattern, material and colour placement is its own edition", () => {
+    const seen = new Set<string>();
+    for (let pattern = 0; pattern < 10; pattern++)
+      for (let material = 0; material < 5; material++)
+        for (const base of ["white", "accent"] as const) {
+          const id = chosenEdition("31", { patterns: [pattern], materials: [material], bases: [base] });
+          const shoe = decode(id)!;
+          expect([shoe.patternIndex, shoe.materialIndex, shoe.base]).toEqual([pattern, material, base]);
+          seen.add(id);
+        }
+    expect(seen.size).toBe(100);
+    expect(chosenEdition("31", none)).toBe("3127");
+    expect(chosenEdition("31", { ...none, patterns: [4], materials: [1] })).toBe("3143");
   });
 });

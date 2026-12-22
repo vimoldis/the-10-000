@@ -3,7 +3,7 @@ import { type ReactNode, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
 import { choose, setFilters, useFilters } from "@/lib/filters";
-import { BASES, type EditionFilter, type FilterGroup, MATERIALS, PATTERNS } from "@/lib/shoe";
+import { BASES, MATERIALS, PATTERNS } from "@/lib/shoe";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 
@@ -39,13 +39,10 @@ function ChipRow({ label, wrap, children }: { label: string; wrap?: boolean; chi
 export function EditionFilters({
   startOpen = false,
   wrap,
-  canChoose,
 }: {
   startOpen?: boolean;
   /** Chips wrap in a narrow column instead of scrolling sideways. */
   wrap?: boolean;
-  /** When given, a button it answers false for is dimmed and cannot be tapped. The active button always can. */
-  canChoose?: <G extends FilterGroup>(group: G, value: EditionFilter[G][number]) => boolean;
 }) {
   const filters = useFilters();
   const colors = useThemeColors();
@@ -96,7 +93,6 @@ export function EditionFilters({
                 key={pattern}
                 label={pattern}
                 selected={filters.patterns.includes(i)}
-                disabled={!filters.patterns.includes(i) && canChoose?.("patterns", i) === false}
                 onPress={() => setFilters({ patterns: choose(filters.patterns, i) })}
               />
             ))}
@@ -107,7 +103,6 @@ export function EditionFilters({
                 key={material}
                 label={material}
                 selected={filters.materials.includes(i)}
-                disabled={!filters.materials.includes(i) && canChoose?.("materials", i) === false}
                 onPress={() => setFilters({ materials: choose(filters.materials, i) })}
               />
             ))}
@@ -118,7 +113,6 @@ export function EditionFilters({
                 key={base.value}
                 label={base.label}
                 selected={filters.bases.includes(base.value)}
-                disabled={!filters.bases.includes(base.value) && canChoose?.("bases", base.value) === false}
                 onPress={() => setFilters({ bases: choose(filters.bases, base.value) })}
               />
             ))}

@@ -71,29 +71,6 @@ export function heroIdOf(code: string): string {
   return OWN_HEROES[code] ?? `${code}${code[1]}${code[0]}`;
 }
 
-// Seoul comes in all ten patterns: the hero #3127 (Topography) and nine more that differ from it only in the pattern.
-const SEOUL_PATTERNS: readonly string[] = PATTERNS.map((_, pattern) => `31${pattern}7`);
-
-/** The editions that are one shoe in every pattern, in pattern order, when this ID is one of them; otherwise null. */
-export function patternFamily(id: string): readonly string[] | null {
-  return SEOUL_PATTERNS.includes(id) ? SEOUL_PATTERNS : null;
-}
-
-// Seoul's Topography also comes in every material and colour placement: #3127 with only the base changed.
-const SEOUL_MATERIALS: readonly string[] = Array.from({ length: 10 }, (_, colourway) => `312${colourway}`);
-
-/** The editions that are one shoe in every material and colour placement, when this ID is one of them; otherwise null. */
-export function materialFamily(id: string): readonly string[] | null {
-  return SEOUL_MATERIALS.includes(id) ? SEOUL_MATERIALS : null;
-}
-
-// Capitals whose chooser only offers what has a photo: a choice that leads to none is shown dimmed and cannot be tapped.
-const LIMITED_CHOOSERS: readonly string[] = ["31"];
-
-export function limitsChoices(code: string): boolean {
-  return LIMITED_CHOOSERS.includes(code);
-}
-
 const byName = (a: Capital, b: Capital) => a.name.localeCompare(b.name, "en");
 
 /** Every capital, A to Z by capital name: the order of every list of capitals. */
@@ -246,18 +223,6 @@ export function findCapitals(query: string, part: WorldPart | null = null): Capi
 /** What is chosen in each filter group: one value at most, and an empty list means no choice. */
 export type EditionFilter = { patterns: readonly number[]; materials: readonly number[]; bases: readonly Base[] };
 
-export type FilterGroup = keyof EditionFilter;
-
-/** Whether tapping this filter button, with the other groups as they are, lands on an edition that has a photo. */
-export function leadsToPhoto<G extends FilterGroup>(
-  code: string,
-  filter: EditionFilter,
-  group: G,
-  value: EditionFilter[G][number],
-  withPhoto: readonly string[],
-): boolean {
-  return withPhoto.includes(chosenEdition(code, { ...filter, [group]: [value] }));
-}
 
 /**
  * The edition a capital's chooser asks for: its hero edition, with the pattern, material and colour placement

@@ -1,6 +1,6 @@
 import { editImage } from "@lovable.dev/ai-gateway";
 
-import { changePrompt, editionPrompt, isMaterialEdition, isOwnHero, isSeoulVariant, seoulCloseUpPath, type PhotoKind } from "./edition-prompts";
+import { changePrompt, editionPrompt, isMaterialEdition, isOwnHero, isSeoulVariant, seoulCloseUpPath, seoulReferenceId, type PhotoKind } from "./edition-prompts";
 
 // Makes and stores the editions' photos. Nothing here runs for a visitor: only the owner's Regenerate and the
 // one-off script that filled the set (scripts/generate-hero-photos.ts) call makePhoto.
@@ -55,6 +55,13 @@ export async function makePhoto(editionId: string, kind: PhotoKind, change?: str
   const style = Number(editionId[3]) % 2 === 1 ? "base/3127-main.jpg" : "base/0040-main.jpg";
   // A Seoul pattern or material edition's main photo is always made from #3127 itself, so only that one thing differs.
   let from = isSeoulVariant(editionId) && kind === "main" ? "base/3127-main.jpg" : (current?.path ?? builtIn ?? style);
+  // Any other Seoul edition is made from the Topography edition of its own material and colour placement.
+  const referenceId = kind === "main" ? seoulReferenceId(editionId) : null;
+  if (referenceId) {
+    const saved = (await storedPhotos(referenceId)).find((row) => row.kind === "main");
+    if (!saved) throw new PhotoError(409, "The Topography edition in this material comes first");
+    from = saved.path;
+  }
   // A Seoul material edition's close-up repeats #3127's close-up (first) in the materials of its own main photo (second).
   const framing = kind !== "main" && !change && isMaterialEdition(editionId) ? seoulCloseUpPath(kind) : null;
   if (change) {

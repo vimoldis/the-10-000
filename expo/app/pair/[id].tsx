@@ -15,7 +15,7 @@ import { readable, useWide } from "@/lib/layout";
 import { getMyPair, setMyPair, useMyPair } from "@/lib/pairs";
 import { isSignedIn } from "@/lib/account";
 import { CLOSE_UPS, closeUpTitles, hasPhoto, isAvailable, useAvailable } from "@/lib/photos";
-import { decode, heroIdOf, materialFamily, patternFamily } from "@/lib/shoe";
+import { decode } from "@/lib/shoe";
 import { useToastClearance } from "@/lib/toast-clearance";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
@@ -32,13 +32,10 @@ export default function PassportScreen() {
   const raw = String(params.id ?? "");
   const asked = decode(raw);
   const myPair = useMyPair();
-  // One shoe in every pattern, material and colour placement shares a passport: the capital's hero edition carries
-  // the close-ups, and the edition chosen in the chooser decides the main photo, the icons, the names and the story.
-  const family = asked ? (patternFamily(asked.id) ?? materialFamily(asked.id)) : null;
-  const heroId = asked && family ? heroIdOf(asked.capital.code) : (asked?.id ?? "");
-  const open = useAvailable().includes(heroId);
-  const wanted = asked?.id ?? "";
-  const shoe = asked ? decode(isAvailable(wanted) ? wanted : heroId) : null;
+  // Re-renders as photos arrive from storage. A passport is one edition's own: its main photo and its own close-ups.
+  useAvailable();
+  const shoe = asked;
+  const open = shoe ? isAvailable(shoe.id) : false;
 
   if (!shoe) {
     return (
@@ -120,11 +117,10 @@ export default function PassportScreen() {
     </View>
   );
 
-  // An edition with close-ups of its own shows them; otherwise the hero edition's stand in, since the heel tab,
-  // embroidery and lace tag are the same in every pattern.
-  const closeUps = CLOSE_UPS.map((key) => (
+  // The close-ups always belong to this edition. One that has none of its own has no Details section at all.
+  const closeUps = CLOSE_UPS.filter((key) => hasPhoto(shoe.id, key)).map((key) => (
     <View key={key} className={wide ? "flex-1" : "mt-inset"}>
-      <ShoePhoto id={hasPhoto(shoe.id, key) ? shoe.id : heroId} closeUp={key} regenerable />
+      <ShoePhoto id={shoe.id} closeUp={key} regenerable />
       <Label className="mt-stack">{titles[key]}</Label>
     </View>
   ));
@@ -147,8 +143,12 @@ export default function PassportScreen() {
         <View className="mt-group w-full max-w-[1280px] flex-row gap-pause self-center">
           <View className="flex-[1.4]">
             <ShoePhoto id={shoe.id} regenerable fade={450} />
-            <Label className="mt-group">Details</Label>
-            <View className="mt-item flex-row gap-item">{closeUps}</View>
+            {closeUps.length ? (
+              <>
+                <Label className="mt-group">Details</Label>
+                <View className="mt-item flex-row gap-item">{closeUps}</View>
+              </>
+            ) : null}
           </View>
           <View className="flex-1">
             {heading}
@@ -176,7 +176,7 @@ export default function PassportScreen() {
         </View>
         <View className="mt-inset">{facts}</View>
 
-        <Label className="mt-group">Details</Label>
+        {closeUps.length ? <Label className="mt-group">Details</Label> : null}
         {closeUps}
 
       </ScrollView>

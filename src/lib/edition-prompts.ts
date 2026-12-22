@@ -120,9 +120,34 @@ export function isMaterialEdition(id: string): boolean {
   return Object.hasOwn(SEOUL_MATERIALS, id);
 }
 
-/** Whether this edition is #3127 with one thing changed: its photos are made from #3127's photos. */
+// Seoul in full (22 Dec 2026): every pattern in every material and colour placement, #3100 to #3199.
+// The 81 editions that are neither a pattern edition (31C7) nor a Topography one (312D) have a main photo only.
+// Each is the Topography edition of its own material and colour placement (312D) with only the pattern changed,
+// so materials and colours stay exactly those of #3120 to #3129, and the pattern is the owner's wording for 31C7.
+
+/** Whether this is one of those 81 Seoul editions. */
+export function isComboEdition(id: string): boolean {
+  return /^31\d\d$/.test(id) && id[2] !== "2" && id[3] !== "7";
+}
+
+/** The 81, in ID order. */
+export const SEOUL_COMBO_IDS: readonly string[] = Array.from({ length: 100 }, (_, n) => `31${String(n).padStart(2, "0")}`).filter(isComboEdition);
+
+/** The edition whose saved main photo a Seoul edition's main photo is made from, when that is not #3127's own file. */
+export function seoulReferenceId(id: string): string | null {
+  return isComboEdition(id) ? `312${id[3]}` : null;
+}
+
+// The pattern of a pattern edition as it is printed on jade overlays (colour on details): the same words in white.
+function onJade(pattern: string): string {
+  if (pattern.includes("fade")) return "a smooth fade from jade to white across the overlays";
+  if (pattern.includes("checkerboard")) return pattern;
+  return pattern.replaceAll("jade", "white");
+}
+
+/** Whether this edition is another Seoul edition with one thing changed: its main photo is made from that one's. */
 export function isSeoulVariant(id: string): boolean {
-  return isPatternEdition(id) || isMaterialEdition(id);
+  return isPatternEdition(id) || isMaterialEdition(id) || isComboEdition(id);
 }
 
 // The owner's own hero editions, by capital code.
@@ -271,6 +296,24 @@ export function editionPrompt(id: string, kind: PhotoKind): string | null {
       `the ${GROUND}.`,
       `Change only the base material and the colour placement. The base panels (toe box, side panels and collar) are ${variant.base}, with that material's texture clearly visible.`,
       placement,
+      `Sharp focus, high detail, 4:3. ${NEGATIVE}`,
+    ].join(" ");
+  }
+  if (isComboEdition(id)) {
+    const from = SEOUL_MATERIALS[`312${id[3]}`];
+    const words = SEOUL_PATTERNS[`31${id[2]}7`];
+    if (kind !== "main" || !from || words === undefined) return null;
+    const overlays = from.details ? "jade green (#4FA38A) leather" : "white leather";
+    const lines = from.details ? "white" : "jade green";
+    return [
+      "Edit the reference photo of this Nike Air Force 1 Low and keep everything in it exactly as it is:",
+      "the same shoe, the same side angle, framing and scale, the same light,",
+      `every material and colour: the base panels in ${from.base}, the ${overlays} overlays and Swoosh,`,
+      "the heel tab embroidered with '서울', the embroidered magpie on the lateral heel side, the metal lace tag engraved 'SEOUL',",
+      `the ${GROUND}.`,
+      words
+        ? `Change only the pattern printed on the overlays (toe cap, eyestay and heel counter): in place of the ${lines} topographic contour lines, the overlays carry ${from.details ? onJade(words) : words}. No topographic contour lines remain.`
+        : `Change only the overlays (toe cap, eyestay and heel counter): remove the ${lines} topographic contour lines completely, so the overlays are plain ${overlays} ${PLAIN}.`,
       `Sharp focus, high detail, 4:3. ${NEGATIVE}`,
     ].join(" ");
   }
