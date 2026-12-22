@@ -1,7 +1,16 @@
 import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { useState } from "react";
-import { FlatList, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { useRef, useState } from "react";
+import {
+  FlatList,
+  type FlatListInstance,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Btn } from "@/components/Btn";
@@ -24,6 +33,9 @@ export default function FindScreen() {
   const wide = useWide();
   const filters = useFilters();
   const [focused, setFocused] = useState(false);
+  const listRef = useRef<FlatListInstance>(null);
+  // The back-to-top button shows once the list has moved down.
+  const [scrolled, setScrolled] = useState(false);
   const results = findCapitals(filters.query, filters.part);
 
   // Search and part of the world: above the list on a phone, the sidebar on a wide window.
@@ -61,7 +73,9 @@ export default function FindScreen() {
   );
 
   const count = (
-    <Label className="px-margin pb-item">{results.length === 1 ? "1 capital" : `${results.length} capitals`}</Label>
+    <Label className="px-margin pb-item">
+      {results.length === 1 ? "1 capital" : `${results.length} capitals`}
+    </Label>
   );
 
   const empty = (
@@ -70,24 +84,46 @@ export default function FindScreen() {
       <Text className="mt-stack font-archivo text-[15px] leading-[22px] text-muted-foreground">
         Try a country or a capital, or clear the search and part of the world.
       </Text>
-      <Btn label="Show all capitals" className="mt-inset self-start" onPress={() => setFilters({ query: "", part: null })} />
+      <Btn
+        label="Show all capitals"
+        className="mt-inset self-start"
+        onPress={() => setFilters({ query: "", part: null })}
+      />
     </View>
   );
 
   const list = (header: React.ReactElement, style: object) => (
-    <FlatList
-      className="flex-1"
-      data={results}
-      keyExtractor={(capital) => capital.code}
-      keyboardShouldPersistTaps="handled"
-      keyboardDismissMode="on-drag"
-      contentInsetAdjustmentBehavior="automatic"
-      ListHeaderComponent={header}
-      ListEmptyComponent={empty}
-      ItemSeparatorComponent={Separator}
-      renderItem={({ item }) => <CapitalRow capital={item} onPress={() => router.push(`/pair/${heroIdOf(item.code)}`)} />}
-      contentContainerStyle={style}
-    />
+    <View className="flex-1">
+      <FlatList
+        ref={listRef}
+        onScroll={(event) => setScrolled(event.nativeEvent.contentOffset.y > 240)}
+        scrollEventThrottle={64}
+        className="flex-1"
+        data={results}
+        keyExtractor={(capital) => capital.code}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        contentInsetAdjustmentBehavior="automatic"
+        ListHeaderComponent={header}
+        ListEmptyComponent={empty}
+        ItemSeparatorComponent={Separator}
+        renderItem={({ item }) => (
+          <CapitalRow capital={item} onPress={() => router.push(`/pair/${heroIdOf(item.code)}`)} />
+        )}
+        contentContainerStyle={style}
+      />
+      {scrolled ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Back to top"
+          onPress={() => listRef.current?.scrollToOffset({ offset: 0, animated: true })}
+          className="absolute min-h-[44px] min-w-[44px] items-center justify-center rounded-full border-hairline border-foreground/30 bg-background active:opacity-60"
+          style={{ right: 20, bottom: 16 + clearance }}
+        >
+          <SymbolView {...symbolProps("arrow.up")} size={22} tintColor={colors.foreground} />
+        </Pressable>
+      ) : undefined}
+    </View>
   );
 
   if (wide) {
@@ -113,7 +149,11 @@ export default function FindScreen() {
   }
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"} className="bg-background">
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      className="bg-background"
+    >
       {list(
         <View>
           <TopNav className="px-margin" />
@@ -123,7 +163,11 @@ export default function FindScreen() {
           {controls}
           <View className="mt-group">{count}</View>
         </View>,
-        { ...readable, paddingTop: Platform.OS === "ios" ? 4 : insets.top + 4, paddingBottom: 32 + clearance },
+        {
+          ...readable,
+          paddingTop: Platform.OS === "ios" ? 4 : insets.top + 4,
+          paddingBottom: 32 + clearance,
+        },
       )}
     </KeyboardAvoidingView>
   );
@@ -135,7 +179,8 @@ function Separator() {
 
 function CapitalRow({ capital, onPress }: { capital: Capital; onPress: () => void }) {
   const colors = useThemeColors();
-  const local = capital.localName.toLowerCase() === capital.name.toLowerCase() ? "" : capital.localName;
+  const local =
+    capital.localName.toLowerCase() === capital.name.toLowerCase() ? "" : capital.localName;
   return (
     <Pressable
       accessibilityRole="button"
@@ -149,7 +194,11 @@ function CapitalRow({ capital, onPress }: { capital: Capital; onPress: () => voi
             {capital.name}
           </Serif>
           {local ? (
-            <Text numberOfLines={1} className="shrink text-[15px] leading-[22px] text-muted-foreground" style={{ fontWeight: "300" }}>
+            <Text
+              numberOfLines={1}
+              className="shrink text-[15px] leading-[22px] text-muted-foreground"
+              style={{ fontWeight: "300" }}
+            >
               {local}
             </Text>
           ) : null}
