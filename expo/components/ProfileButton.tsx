@@ -44,7 +44,9 @@ export function ProfileButton() {
         accessibilityLabel={signedIn ? "Profile" : "Sign in"}
         // Signed out, the icon leads to sign-in; signed in, it opens the account sheet with Sign out.
         onPress={() => (signedIn ? setOpen(true) : router.push("/sign-in"))}
-        className="min-h-[44px] min-w-[44px] items-center justify-center rounded-full active:opacity-60"
+        // 30 wide so the three icons stay clear of the centred logo on a narrow phone; hitSlop keeps the touch area 44.
+        hitSlop={{ left: 7, right: 7 }}
+        className="min-h-[44px] w-[30px] items-center justify-center rounded-full active:opacity-60"
       >
         <SymbolView {...symbolProps("person.circle")} size={24} tintColor={colors.foreground} />
       </Pressable>

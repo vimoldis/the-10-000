@@ -22,7 +22,9 @@ export function HeaderActions() {
         accessibilityRole="link"
         accessibilityLabel="Find"
         onPress={() => open("/find")}
-        className="min-h-[44px] min-w-[44px] items-center justify-center rounded-full active:opacity-60"
+        // 30 wide so the three icons stay clear of the centred logo on a narrow phone; hitSlop keeps the touch area 44.
+        hitSlop={{ left: 7, right: 7 }}
+        className="min-h-[44px] w-[30px] items-center justify-center rounded-full active:opacity-60"
       >
         <SymbolView {...symbolProps("magnifyingglass")} size={24} tintColor={colors.foreground} />
       </Pressable>
@@ -30,7 +32,9 @@ export function HeaderActions() {
         accessibilityRole="link"
         accessibilityLabel="My pair"
         onPress={() => open("/my-pair")}
-        className="min-h-[44px] min-w-[44px] items-center justify-center rounded-full active:opacity-60"
+        // 30 wide so the three icons stay clear of the centred logo on a narrow phone; hitSlop keeps the touch area 44.
+        hitSlop={{ left: 7, right: 7 }}
+        className="min-h-[44px] w-[30px] items-center justify-center rounded-full active:opacity-60"
       >
         <SymbolView {...symbolProps("bookmark")} size={24} tintColor={colors.foreground} />
       </Pressable>

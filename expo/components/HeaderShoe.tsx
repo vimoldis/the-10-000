@@ -1,9 +1,8 @@
 import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Pressable, View } from "react-native";
 
-import { LIME_TAP_MS } from "@/components/Lime";
 import { ShoeMark } from "@/components/ShoeMark";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
@@ -11,41 +10,25 @@ import { useThemeColors } from "@/lib/theme";
 const WIDTH = 56;
 
 /**
- * The small shoe at the far left of every header: lime at rest. A tap shows it as the opening page draws it,
- * an ivory outline, for a moment, then opens the opening page.
+ * The small shoe at the far left of every header: lime at rest. While pressed it shows as the opening page draws it,
+ * an ivory outline; a tap opens the opening page at once.
  */
 export function HeaderShoe() {
   const router = useRouter();
   const [pressed, setPressed] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const after = (action?: () => void) => {
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => {
-      timer.current = null;
-      setPressed(false);
-      action?.();
-    }, LIME_TAP_MS);
-  };
-  useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
 
   return (
     <Pressable
       accessibilityRole="link"
       accessibilityLabel="Opening page"
-      onPressIn={() => {
-        if (timer.current) clearTimeout(timer.current);
-        timer.current = null;
-        setPressed(true);
+      // The outline shows only while a finger or the mouse button is down; letting go opens the page at once.
+      onPressIn={() => setPressed(true)}
+      onPressOut={() => setPressed(false)}
+      onPress={() => {
+        // From a passport or a capital, close those screens first; the opening page then takes home's place.
+        if (router.canDismiss()) router.dismissAll();
+        router.replace("/welcome");
       }}
-      // A finger that slides away: the outline goes back to lime and nothing opens.
-      onPressOut={() => after()}
-      onPress={() =>
-        after(() => {
-          // From a passport or a capital, close those screens first; the opening page then takes home's place.
-          if (router.canDismiss()) router.dismissAll();
-          router.replace("/welcome");
-        })
-      }
       className="min-h-[44px] justify-center"
       style={{ width: WIDTH }}
     >

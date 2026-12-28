@@ -19,7 +19,7 @@ export function Logo() {
         router.navigate("/");
         showHomeEdition();
       }}
-      className="min-h-[44px] justify-center px-stack active:opacity-60"
+      className="min-h-[44px] justify-center px-[4px] active:opacity-60"
     >
       <Text numberOfLines={1} className="font-archivo text-[18px] leading-[24px] text-foreground">
         <Text className="font-archivo-bold text-foreground">10k</Text>
